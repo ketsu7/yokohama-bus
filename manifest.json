@@ -1,6 +1,6 @@
 {
-  "name": "桜木町→貯木場前 バス追跡",
-  "short_name": "バス追跡",
+  "name": "バスくん",
+  "short_name": "バスくん",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f6f9",
