@@ -1,6 +1,6 @@
 {
-  "name": "バスくん",
-  "short_name": "バスくん",
+  "name": "のりのりバス乗り",
+  "short_name": "のりのりバス乗り",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f6f9",
