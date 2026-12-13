@@ -1,15 +1,22 @@
 {
-  "name": "のりのりバス乗り",
-  "short_name": "のりのりバス乗り",
+  "name": "のりのりバスのり",
+  "short_name": "のりのりバスのり",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f4f6f9",
-  "theme_color": "#1a73e8",
+  "background_color": "#3ab2f2",
+  "theme_color": "#3ab2f2",
   "icons": [
     {
       "src": "icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-splash.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
