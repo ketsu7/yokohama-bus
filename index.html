@@ -267,6 +267,9 @@
         area.innerHTML = `<div class="pole-section">検索に失敗しました。</div>`;
       }
     }
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
   </script>
 </body>
 </html>
