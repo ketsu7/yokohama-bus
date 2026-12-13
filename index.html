@@ -366,6 +366,26 @@
       margin-top: 2px;
       font-weight: bold;
     }
+    .share-textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 2px solid #d5e6f5;
+      border-radius: 12px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--bus-navy);
+      resize: vertical;
+      outline: none;
+    }
+    .share-textarea:focus { border-color: var(--bus-blue); }
+    .segment-head {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--bus-blue);
+      margin-bottom: 6px;
+    }
   </style>
 </head>
 <body>
@@ -402,6 +422,11 @@
 
   <!-- タブ2：自由検索 -->
   <div id="viewSearch" style="display:none;">
+    <div class="search-box">
+      <div class="pole-title">📲 Yahoo! / ジョルダン共有から解析</div>
+      <textarea id="shareText" class="share-textarea" placeholder="Yahoo!乗換案内やジョルダン乗換案内の共有テキストをここに貼り付け（Androidは共有メニューから直接送れます）"></textarea>
+      <button class="search-submit" onclick="parseAndSearchSharedText()">市営バス区間の接近情報を調べる</button>
+    </div>
     <div class="search-box">
       <div class="search-inputs">
         <div class="search-fields">
@@ -705,6 +730,138 @@
     switchDir(initialDir);
     setInterval(loadData, 30000);
 
+    // バス停名の余計な記号・カッコ・時刻を除去してODPT向けに整形
+    function cleanStopName(raw) {
+      return raw
+        .replace(/^[\s■●○◆□・\[\(【]*(発|着|乗換|乗車|降車)?[\s\]\)】:\：]*/, "")
+        .replace(/^\d{1,2}:\d{2}\s*(発|着)?\s*/, "")
+        .replace(/[\(（〔\[【][^\)）〕\]】]*[\)）〕\]】]/g, "")
+        .replace(/\s*(発|着|のりば.*)$/, "")
+        .trim();
+    }
+
+    // Yahoo!乗換案内・ジョルダン乗換案内のテキストから横浜市営バス区間を抽出
+    function extractYokohamaBusSegments(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const segments = [];
+      let lastStop = "";
+      let inYokohamaBus = false;
+      let routeNote = "";
+
+      for (const line of lines) {
+        // 矢印や移動手段の行
+        if (/^[↓｜|]/.test(line) || /バス|線|徒歩/.test(line)) {
+          if (/横浜市営バス|横浜市交通局|市営バス/.test(line)) {
+            inYokohamaBus = true;
+            routeNote = line.replace(/^[↓｜|\s]+/, "");
+          } else if (/JR|東急|京急|相鉄|みなとみらい|ブルーライン|グリーンライン|神奈中|京急バス|徒歩/.test(line)) {
+            inYokohamaBus = false;
+          }
+          continue;
+        }
+
+        // 駅・バス停っぽい行（■ / ● / ○ / [発] / [着] / [乗換] など）
+        const isStopLine = /^[■●○◆□]|^\[(発|着|乗換)\]|^(発|着)[\s:：]/.test(line);
+        if (!isStopLine) continue;
+
+        const stopName = cleanStopName(line);
+        if (!stopName) continue;
+
+        if (inYokohamaBus && lastStop && stopName !== lastStop) {
+          segments.push({ from: lastStop, to: stopName, routeNote });
+          inYokohamaBus = false;
+          routeNote = "";
+        }
+        lastStop = stopName;
+      }
+
+      return segments;
+    }
+
+    // 共有テキストを解析して各バス停ののりば・接近情報を取得
+    async function parseAndSearchSharedText() {
+      const text = document.getElementById("shareText").value.trim();
+      const area = document.getElementById("searchResult");
+
+      if (!text) {
+        area.innerHTML = `<div class="pole-section"><div class="empty">共有テキストを貼り付けてください。</div></div>`;
+        return;
+      }
+
+      const segments = extractYokohamaBusSegments(text);
+      if (!segments.length) {
+        area.innerHTML = `<div class="pole-section"><div class="empty">テキストから横浜市営バスの乗車区間を見つけられませんでした。</div></div>`;
+        return;
+      }
+
+      area.innerHTML = `<div class="pole-section"><div class="empty">市営バス区間（${segments.length}件）の接近情報を取得中...</div></div>`;
+
+      const results = await Promise.all(segments.map(async seg => {
+        try {
+          const params = new URLSearchParams({ action: "search", from: seg.from, to: seg.to });
+          const res = await fetch(`${GAS_URL}?${params}`);
+          const data = await res.json();
+          return { seg, data };
+        } catch (e) {
+          return { seg, data: { error: "取得に失敗しました。" } };
+        }
+      }));
+
+      area.innerHTML = "";
+      results.forEach(({ seg, data }, idx) => {
+        const section = document.createElement("div");
+        section.className = "pole-section";
+        let html = `
+          <div class="segment-head">区間${idx + 1}：${seg.from} → ${seg.to}</div>
+          <div class="walk-note" style="margin-bottom:8px;">${seg.routeNote}</div>
+        `;
+
+        if (data.error) {
+          html += `<div class="empty">${data.error}</div>`;
+        } else if (!data.poles || !data.poles.length) {
+          html += `<div class="empty">直通する横浜市営バスの系統が見つかりませんでした。</div>`;
+        } else {
+          data.poles.forEach(p => {
+            html += `<div class="pole-title">${p.poleNum}番のりば</div>`;
+            html += `<div class="route-tags">対象系統: ${p.routes.join(" / ")}</div>`;
+            if (!p.buses.length) {
+              html += `<div class="empty">現在、6個前以内に接近中のバスはありません</div>`;
+            } else {
+              p.buses.forEach(b => {
+                const distText = b.stopsAway === 0
+                  ? "まもなく到着 / 停車中"
+                  : `あと ${b.stopsAway} 個前（${b.currentStopName} 通過）`;
+                html += `
+                  <div class="bus-card">
+                    <div class="bus-info">
+                      <div class="route-name">${b.routeTitle}</div>
+                      <div class="status-text">${distText}</div>
+                    </div>
+                  </div>
+                `;
+              });
+            }
+          });
+        }
+
+        section.innerHTML = html;
+        area.appendChild(section);
+      });
+    }
+
+    // Androidの共有メニューから渡されたテキストを自動読み込み
+    (function handleIncomingShare() {
+      const params = new URLSearchParams(window.location.search);
+      const shared = [params.get("title"), params.get("text")].filter(Boolean).join("\n").trim();
+      if (shared) {
+        switchTab("search");
+        document.getElementById("shareText").value = shared;
+        parseAndSearchSharedText();
+        // URLのクエリを掃除して再読み込み時の誤作動を防ぐ
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    })();
+    
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js");
     }
