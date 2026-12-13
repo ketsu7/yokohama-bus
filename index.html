@@ -25,27 +25,52 @@
     .manual-btn span { display: block; font-size: 11px; font-weight: normal; color: #555; margin-top: 2px; }
     .empty { font-size: 13px; color: #777; padding: 6px 0; }
     .meta-time { font-size: 11px; color: #888; text-align: right; margin-top: 4px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 10px; border: none; border-radius: 8px; background: #e0e5ec; color: #444; font-size: 14px; font-weight: bold; cursor: pointer; }
+    .tab-btn.active { background: #1a73e8; color: #fff; }
+    .search-box { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .search-box input { width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
+    .search-submit { width: 100%; background: #1a73e8; color: #fff; border: none; border-radius: 6px; padding: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .route-tags { font-size: 12px; color: #1a73e8; margin-bottom: 8px; line-height: 1.5; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>桜木町駅前 → 貯木場前</h1>
-    <button class="refresh-btn" onclick="loadData()">更新</button>
+  <div class="tabs">
+    <button id="tabHome" class="tab-btn active" onclick="switchTab('home')">桜木町→貯木場前</button>
+    <button id="tabSearch" class="tab-btn" onclick="switchTab('search')">のりば・接近検索</button>
   </div>
 
-  <div id="rideArea"></div>
-  <div id="polesArea">読み込み中...</div>
-
-  <div class="manual-section">
-    <div class="pole-title">リストにない時（桜木町始発など）</div>
-    <div class="manual-grid">
-      <button class="manual-btn" onclick="setManualRide('26', '1')">26系統<span>1番のりば</span></button>
-      <button class="manual-btn" onclick="setManualRide('8', '2')">8系統<span>2番のりば</span></button>
-      <button class="manual-btn" onclick="setManualRide('58', '2')">58系統<span>2番のりば</span></button>
+  <!-- タブ1：いつもの帰り道 -->
+  <div id="viewHome">
+    <div class="header">
+      <h1>桜木町駅前 → 貯木場前</h1>
+      <button class="refresh-btn" onclick="loadData()">更新</button>
     </div>
+
+    <div id="rideArea"></div>
+    <div id="polesArea">読み込み中...</div>
+
+    <div class="manual-section">
+      <div class="pole-title">リストにない時（桜木町始発など）</div>
+      <div class="manual-grid">
+        <button class="manual-btn" onclick="setManualRide('26', '1')">26系統<span>1番のりば</span></button>
+        <button class="manual-btn" onclick="setManualRide('8', '2')">8系統<span>2番のりば</span></button>
+        <button class="manual-btn" onclick="setManualRide('58', '2')">58系統<span>2番のりば</span></button>
+      </div>
+    </div>
+
+    <div id="updatedAt" class="meta-time"></div>
   </div>
 
-  <div id="updatedAt" class="meta-time"></div>
+  <!-- タブ2：自由検索 -->
+  <div id="viewSearch" style="display:none;">
+    <div class="search-box">
+      <input type="text" id="fromStop" placeholder="乗るバス停（例: 横浜駅前）" />
+      <input type="text" id="toStop" placeholder="降りるバス停（例: 貯木場前）" />
+      <button class="search-submit" onclick="searchFreeBus()">のりばと接近情報を検索</button>
+    </div>
+    <div id="searchResult"></div>
+  </div>
 
   <script>
     const GAS_URL = "YOUR_GAS_WEB_APP_URL"; // ← Step 2のウェブアプリURLに書き換え
@@ -168,6 +193,74 @@
 
     loadData();
     setInterval(loadData, 30000);
+
+    function switchTab(tab) {
+      const isHome = tab === "home";
+      document.getElementById("viewHome").style.display = isHome ? "block" : "none";
+      document.getElementById("viewSearch").style.display = isHome ? "none" : "block";
+      document.getElementById("tabHome").classList.toggle("active", isHome);
+      document.getElementById("tabSearch").classList.toggle("active", !isHome);
+    }
+
+    async function searchFreeBus() {
+      const from = document.getElementById("fromStop").value.trim();
+      const to = document.getElementById("toStop").value.trim();
+      const area = document.getElementById("searchResult");
+
+      if (!from || !to) {
+        area.innerHTML = `<div class="pole-section">乗るバス停と降りるバス停を入力してください。</div>`;
+        return;
+      }
+
+      area.innerHTML = `<div class="pole-section">検索中...</div>`;
+
+      try {
+        const params = new URLSearchParams({ action: "search", from, to });
+        const res = await fetch(`${GAS_URL}?${params}`);
+        const data = await res.json();
+
+        if (data.error) {
+          area.innerHTML = `<div class="pole-section">${data.error}</div>`;
+          return;
+        }
+
+        if (!data.poles || !data.poles.length) {
+          area.innerHTML = `<div class="pole-section">「${from}」から「${to}」へ直通する系統が見つかりませんでした。</div>`;
+          return;
+        }
+
+        area.innerHTML = "";
+        data.poles.forEach(p => {
+          const section = document.createElement("div");
+          section.className = "pole-section";
+          section.innerHTML = `
+            <div class="pole-title">${p.poleNum}番のりば</div>
+            <div class="route-tags">対象系統: ${p.routes.join(" / ")}</div>
+          `;
+
+          if (!p.buses.length) {
+            section.innerHTML += `<div class="empty">現在、6個前以内に接近中のバスはありません</div>`;
+          } else {
+            p.buses.forEach(b => {
+              const distText = b.stopsAway === 0
+                ? "まもなく到着 / 停車中"
+                : `あと ${b.stopsAway} 個前（${b.currentStopName} 通過）`;
+              section.innerHTML += `
+                <div class="bus-card">
+                  <div class="bus-info">
+                    <div class="route-name">${b.routeTitle}</div>
+                    <div class="status-text">${distText}</div>
+                  </div>
+                </div>
+              `;
+            });
+          }
+          area.appendChild(section);
+        });
+      } catch (e) {
+        area.innerHTML = `<div class="pole-section">検索に失敗しました。</div>`;
+      }
+    }
   </script>
 </body>
 </html>
