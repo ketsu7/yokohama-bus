@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>桜木町→貯木場前 バス追跡</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 14px; background: #f4f6f9; color: #222; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h1 { font-size: 18px; margin: 0; }
+    .refresh-btn { background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+    .ride-banner { background: #1a73e8; color: #fff; border-radius: 10px; padding: 14px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    .ride-banner h2 { margin: 0 0 6px 0; font-size: 16px; }
+    .eta { font-size: 20px; font-weight: bold; margin: 6px 0; }
+    .clear-btn { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid #fff; border-radius: 6px; padding: 6px 12px; font-size: 13px; margin-top: 8px; cursor: pointer; }
+    .pole-section, .manual-section { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .pole-title { font-size: 15px; font-weight: bold; border-left: 4px solid #1a73e8; padding-left: 8px; margin-bottom: 10px; }
+    .bus-card { display: flex; justify-content: space-between; align-items: center; padding: 10px; border: 1px solid #e5e8ec; border-radius: 8px; margin-bottom: 8px; }
+    .bus-info { font-size: 14px; }
+    .route-name { font-weight: bold; color: #111; }
+    .status-text { font-size: 12px; color: #555; margin-top: 3px; }
+    .ride-btn { background: #1a73e8; color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .manual-grid { display: flex; gap: 8px; }
+    .manual-btn { flex: 1; background: #eef3fb; color: #1a73e8; border: 1px solid #c5dafc; border-radius: 8px; padding: 10px 6px; font-size: 13px; font-weight: bold; cursor: pointer; text-align: center; }
+    .manual-btn span { display: block; font-size: 11px; font-weight: normal; color: #555; margin-top: 2px; }
+    .empty { font-size: 13px; color: #777; padding: 6px 0; }
+    .meta-time { font-size: 11px; color: #888; text-align: right; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>桜木町駅前 → 貯木場前</h1>
+    <button class="refresh-btn" onclick="loadData()">更新</button>
+  </div>
+
+  <div id="rideArea"></div>
+  <div id="polesArea">読み込み中...</div>
+
+  <div class="manual-section">
+    <div class="pole-title">リストにない時（桜木町始発など）</div>
+    <div class="manual-grid">
+      <button class="manual-btn" onclick="setManualRide('26', '1')">26系統<span>1番のりば</span></button>
+      <button class="manual-btn" onclick="setManualRide('8', '2')">8系統<span>2番のりば</span></button>
+      <button class="manual-btn" onclick="setManualRide('58', '2')">58系統<span>2番のりば</span></button>
+    </div>
+  </div>
+
+  <div id="updatedAt" class="meta-time"></div>
+
+  <script>
+    const GAS_URL = "YOUR_GAS_WEB_APP_URL"; // ← Step 2のウェブアプリURLに書き換え
+
+    async function loadData() {
+      try {
+        const res = await fetch(`${GAS_URL}?action=status`);
+        const data = await res.json();
+        renderRideBanner(data.currentRide);
+        renderPoles(data.approaching);
+        const t = new Date(data.updatedAt);
+        document.getElementById("updatedAt").textContent = `最終更新: ${t.toLocaleTimeString("ja-JP")}`;
+      } catch (e) {
+        document.getElementById("polesArea").innerHTML = "データの取得に失敗しました。";
+      }
+    }
+
+    function renderRideBanner(ride) {
+      const area = document.getElementById("rideArea");
+      if (!ride) {
+        area.innerHTML = "";
+        return;
+      }
+
+      const timeLabel = ride.scheduledTime
+        ? `貯木場前 ${ride.scheduledTime} 着予定`
+        : "貯木場前 到着時刻を確認中";
+
+      let liveSub = "";
+      if (ride.live) {
+        const left = ride.live.stopsToChoboku;
+        liveSub = left > 0
+          ? `現在あと ${left} 個（${ride.live.currentStopName} 通過）`
+          : `まもなく貯木場前に到着（または通過済み）`;
+      } else {
+        const boardedTime = new Date(ride.boardedAt).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+        liveSub = `乗車登録: ${boardedTime}`;
+      }
+
+      area.innerHTML = `
+        <div class="ride-banner">
+          <h2>🚌 乗車中：${ride.routeTitle}（${ride.poleNum}番のりば）</h2>
+          <div class="eta">${timeLabel}</div>
+          <div style="font-size:13px;">${liveSub}</div>
+          <button class="clear-btn" onclick="clearRide()">降りた（解除）</button>
+        </div>
+      `;
+    }
+
+    function renderPoles(approaching) {
+      const area = document.getElementById("polesArea");
+      area.innerHTML = "";
+
+      const labels = {
+        "1": "1番のりば（26系統など）",
+        "2": "2番のりば（8・58系統など）"
+      };
+
+      ["1", "2"].forEach(num => {
+        const list = approaching[num] || [];
+        const section = document.createElement("div");
+        section.className = "pole-section";
+        section.innerHTML = `<div class="pole-title">${labels[num]}</div>`;
+
+        if (!list.length) {
+          section.innerHTML += `<div class="empty">現在、接近中の貯木場前ゆきはありません</div>`;
+        } else {
+          list.forEach(bus => {
+            const distText = bus.stopsToSakuragi === 0
+              ? "まもなく到着 / 停車中"
+              : `あと ${bus.stopsToSakuragi} 個前（${bus.currentStopName} 通過）`;
+
+            const card = document.createElement("div");
+            card.className = "bus-card";
+            card.innerHTML = `
+              <div class="bus-info">
+                <div class="route-name">${bus.routeTitle}</div>
+                <div class="status-text">${distText}</div>
+              </div>
+              <button class="ride-btn" onclick='setRide(${JSON.stringify(bus)})'>乗った！</button>
+            `;
+            section.appendChild(card);
+          });
+        }
+        area.appendChild(section);
+      });
+    }
+
+    async function setRide(bus) {
+      if (!confirm(`「${bus.routeTitle}」に乗ったことを共有しますか？`)) return;
+      const params = new URLSearchParams({
+        action: "ride",
+        busId: bus.busId,
+        routeTitle: bus.routeTitle,
+        patternId: bus.patternId,
+        poleNum: bus.poleNum
+      });
+      await fetch(`${GAS_URL}?${params}`);
+      loadData();
+    }
+
+    async function setManualRide(routeNum, poleNum) {
+      const title = `${routeNum}系統`;
+      if (!confirm(`「${title}（${poleNum}番のりば）」に乗ったことを共有しますか？`)) return;
+      const params = new URLSearchParams({
+        action: "ride",
+        routeTitle: title,
+        routeNum: routeNum,
+        poleNum: poleNum,
+        isManual: "1"
+      });
+      await fetch(`${GAS_URL}?${params}`);
+      loadData();
+    }
+
+    async function clearRide() {
+      await fetch(`${GAS_URL}?action=clear`);
+      loadData();
+    }
+
+    loadData();
+    setInterval(loadData, 30000);
+  </script>
+</body>
+</html>
