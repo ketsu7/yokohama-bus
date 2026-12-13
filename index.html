@@ -5,63 +5,339 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>のりのりバスのり</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#1a73e8">
+  <meta name="theme-color" content="#3ab2f2">
   <link rel="apple-touch-icon" href="icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="のりのりバスのり">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 14px; background: #f4f6f9; color: #222; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .tab-btn { flex: 1; padding: 10px; border: none; border-radius: 8px; background: #e0e5ec; color: #444; font-size: 14px; font-weight: bold; cursor: pointer; }
-    .tab-btn.active { background: #1a73e8; color: #fff; }
-    .dir-switch { display: flex; background: #e8edf5; border-radius: 10px; padding: 4px; margin-bottom: 12px; gap: 4px; }
-    .dir-btn { flex: 1; padding: 9px 6px; border: none; border-radius: 8px; background: transparent; color: #555; font-size: 13px; font-weight: bold; cursor: pointer; }
-    .dir-btn.active { background: #fff; color: #1a73e8; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    h1 { font-size: 17px; margin: 0; }
-    .refresh-btn { background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
-    .ride-banner { background: #1a73e8; color: #fff; border-radius: 10px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
-    .ride-banner h2 { margin: 0 0 6px 0; font-size: 15px; }
-    .eta { font-size: 20px; font-weight: bold; margin: 6px 0; }
-    .clear-btn { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid #fff; border-radius: 6px; padding: 6px 12px; font-size: 13px; margin-top: 8px; cursor: pointer; }
-    .pole-section, .manual-section, .search-box { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .pole-title { font-size: 15px; font-weight: bold; border-left: 4px solid #1a73e8; padding-left: 8px; margin-bottom: 10px; }
-    .bus-card { display: flex; justify-content: space-between; align-items: center; padding: 10px; border: 1px solid #e5e8ec; border-radius: 8px; margin-bottom: 8px; }
+    :root {
+      --sky-top: #3ab2f2;
+      --sky-bottom: #9ae8df;
+      --bus-blue: #1e72bd;
+      --bus-navy: #1c3d5a;
+      --bus-cream: #fff9e8;
+      --bus-cream-border: #f0dfa8;
+      --led-bg: #262c34;
+      --led-orange: #ffab40;
+      --card-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0 14px 28px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--sky-top) 0%, #72d2f0 32%, var(--sky-bottom) 100%);
+      background-attachment: fixed;
+      color: var(--bus-navy);
+    }
+
+    /* アプリ上部ヘッダー */
+    .app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 2px 10px;
+    }
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(28, 61, 90, 0.2);
+      border: 2px solid #fff;
+      object-fit: cover;
+    }
+    .app-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(28, 61, 90, 0.25);
+      letter-spacing: 0.03em;
+    }
+    .refresh-btn {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--bus-blue);
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(28, 61, 90, 0.14);
+    }
+    .refresh-btn:active { transform: scale(0.96); }
+
+    /* メインタブ */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      color: var(--bus-navy);
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--bus-blue);
+      color: #fff;
+      border-color: #fff;
+      box-shadow: 0 3px 8px rgba(28, 61, 90, 0.22);
+    }
+
+    /* 行き・帰り切替（方向幕風） */
+    .dir-switch {
+      display: flex;
+      background: var(--led-bg);
+      border: 3px solid var(--bus-cream);
+      border-radius: 16px;
+      padding: 4px;
+      margin-bottom: 14px;
+      gap: 4px;
+      box-shadow: 0 4px 10px rgba(28, 61, 90, 0.2);
+    }
+    .dir-btn {
+      flex: 1;
+      padding: 10px 6px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: #8f9aa8;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .dir-btn.active {
+      background: #37404c;
+      color: var(--led-orange);
+      text-shadow: 0 0 8px rgba(255, 171, 64, 0.45);
+    }
+
+    /* 乗車中バナー（市営バス風カード＋LED表示） */
+    .ride-banner {
+      background: var(--bus-cream);
+      border: 3px solid var(--bus-blue);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(28, 61, 90, 0.18);
+    }
+    .ride-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .ride-badge {
+      background: var(--bus-blue);
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .ride-route {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--bus-navy);
+      margin: 0 0 8px 0;
+    }
+    .led-panel {
+      background: var(--led-bg);
+      color: var(--led-orange);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .eta {
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 0.03em;
+      text-shadow: 0 0 8px rgba(255, 171, 64, 0.4);
+    }
+    .live-sub {
+      font-size: 12px;
+      color: #dbe6f2;
+      margin-top: 4px;
+    }
+    .clear-btn {
+      width: 100%;
+      background: #fff;
+      color: var(--bus-blue);
+      border: 2px solid var(--bus-blue);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* 各セクションカード */
+    .pole-section, .manual-section, .search-box {
+      background: var(--card-bg);
+      border: 2px solid #fff;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(28, 61, 90, 0.12);
+    }
+    .pole-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--bus-navy);
+      margin-bottom: 10px;
+    }
+    .pole-title::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 18px;
+      background: var(--bus-blue);
+      border-radius: 999px;
+    }
+
+    /* バス接近カード */
+    .bus-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--bus-cream);
+      border: 1.5px solid var(--bus-cream-border);
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+    .bus-card:last-child { margin-bottom: 0; }
     .bus-info { font-size: 14px; }
-    .route-name { font-weight: bold; color: #111; }
-    .status-text { font-size: 12px; color: #555; margin-top: 3px; }
-    .ride-btn { background: #1a73e8; color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .route-name { font-weight: 800; color: var(--bus-navy); }
+    .status-text { font-size: 12px; color: #4c647a; margin-top: 3px; }
+    .ride-btn {
+      background: var(--bus-blue);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(30, 114, 189, 0.3);
+    }
+    .ride-btn:active { transform: scale(0.96); }
+
+    /* 手動登録ボタン */
     .manual-grid { display: flex; gap: 8px; }
-    .manual-btn { flex: 1; background: #eef3fb; color: #1a73e8; border: 1px solid #c5dafc; border-radius: 8px; padding: 10px 6px; font-size: 13px; font-weight: bold; cursor: pointer; text-align: center; }
-    .manual-btn span { display: block; font-size: 11px; font-weight: normal; color: #555; margin-top: 2px; }
-    .search-box input { width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
-    .search-submit { width: 100%; background: #1a73e8; color: #fff; border: none; border-radius: 6px; padding: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
-    .route-tags { font-size: 12px; color: #1a73e8; margin-bottom: 8px; line-height: 1.5; }
-    .empty { font-size: 13px; color: #777; padding: 6px 0; }
-    .meta-time { font-size: 11px; color: #888; text-align: right; margin-top: 4px; }
+    .manual-btn {
+      flex: 1;
+      background: var(--bus-cream);
+      color: var(--bus-blue);
+      border: 2px solid var(--bus-blue);
+      border-radius: 14px;
+      padding: 10px 6px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .manual-btn span {
+      display: block;
+      font-size: 11px;
+      font-weight: normal;
+      color: #4c647a;
+      margin-top: 2px;
+    }
+    .manual-btn:active { background: #e8f3ff; }
+
+    /* 自由検索フォーム */
+    .search-box input {
+      width: 100%;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      border: 2px solid #d5e6f5;
+      border-radius: 12px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--bus-navy);
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--bus-blue); }
+    .search-submit {
+      width: 100%;
+      background: var(--bus-blue);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(30, 114, 189, 0.3);
+    }
+    .route-tags {
+      font-size: 12px;
+      color: var(--bus-blue);
+      font-weight: bold;
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .empty {
+      font-size: 13px;
+      color: #6b7f91;
+      padding: 6px 2px;
+    }
+    .meta-time {
+      font-size: 11px;
+      color: rgba(28, 61, 90, 0.75);
+      text-align: right;
+      margin-top: 2px;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
+  <div class="app-bar">
+    <div class="app-brand">
+      <img src="icon.png" alt="" class="app-icon" onerror="this.style.display='none'">
+      <div class="app-title">のりのりバスのり</div>
+    </div>
+    <button class="refresh-btn" onclick="loadData()">↻ 更新</button>
+  </div>
+
   <div class="tabs">
     <button id="tabHome" class="tab-btn active" onclick="switchTab('home')">いつもの経路</button>
     <button id="tabSearch" class="tab-btn" onclick="switchTab('search')">のりば・接近検索</button>
   </div>
 
-  <!-- タブ1：いつもの経路（行き・帰りワンタップ切替） -->
+  <!-- タブ1：いつもの経路 -->
   <div id="viewHome">
     <div class="dir-switch">
       <button id="dirToChoboku" class="dir-btn active" onclick="switchDir('toChoboku')">桜木町 → 貯木場</button>
       <button id="dirToSakuragi" class="dir-btn" onclick="switchDir('toSakuragi')">貯木場 → 桜木町</button>
     </div>
 
-    <div class="header">
-      <h1 id="dirTitle">桜木町駅前 → 貯木場前</h1>
-      <button class="refresh-btn" onclick="loadData()">更新</button>
-    </div>
-
     <div id="rideArea"></div>
-    <div id="polesArea">読み込み中...</div>
+    <div id="polesArea"><div class="pole-section"><div class="empty">読み込み中...</div></div></div>
 
     <div class="manual-section">
       <div class="pole-title">リストにない時（始発など）</div>
@@ -97,11 +373,8 @@
       currentDir = dir;
       document.getElementById("dirToChoboku").classList.toggle("active", dir === "toChoboku");
       document.getElementById("dirToSakuragi").classList.toggle("active", dir === "toSakuragi");
-      document.getElementById("dirTitle").textContent = dir === "toChoboku"
-        ? "桜木町駅前 → 貯木場前"
-        : "貯木場前 → 桜木町駅前";
       renderManualButtons();
-      document.getElementById("polesArea").innerHTML = "読み込み中...";
+      document.getElementById("polesArea").innerHTML = `<div class="pole-section"><div class="empty">読み込み中...</div></div>`;
       loadData();
     }
 
@@ -132,7 +405,7 @@
         const t = new Date(data.updatedAt);
         document.getElementById("updatedAt").textContent = `最終更新: ${t.toLocaleTimeString("ja-JP")}`;
       } catch (e) {
-        document.getElementById("polesArea").innerHTML = "データの取得に失敗しました。";
+        document.getElementById("polesArea").innerHTML = `<div class="pole-section"><div class="empty">データの取得に失敗しました。</div></div>`;
       }
     }
 
@@ -161,9 +434,14 @@
 
       area.innerHTML = `
         <div class="ride-banner">
-          <h2>🚌 乗車中：${ride.routeTitle}（${dest}方面）</h2>
-          <div class="eta">${timeLabel}</div>
-          <div style="font-size:13px;">${liveSub}</div>
+          <div class="ride-banner-head">
+            <span class="ride-badge">🚌 乗車中</span>
+          </div>
+          <div class="ride-route">${ride.routeTitle}（${dest}方面）</div>
+          <div class="led-panel">
+            <div class="eta">${timeLabel}</div>
+            <div class="live-sub">${liveSub}</div>
+          </div>
           <button class="clear-btn" onclick="clearRide()">降りた（解除）</button>
         </div>
       `;
@@ -254,11 +532,11 @@
       const area = document.getElementById("searchResult");
 
       if (!from || !to) {
-        area.innerHTML = `<div class="pole-section">乗るバス停と降りるバス停を入力してください。</div>`;
+        area.innerHTML = `<div class="pole-section"><div class="empty">乗るバス停と降りるバス停を入力してください。</div></div>`;
         return;
       }
 
-      area.innerHTML = `<div class="pole-section">検索中...</div>`;
+      area.innerHTML = `<div class="pole-section"><div class="empty">検索中...</div></div>`;
 
       try {
         const params = new URLSearchParams({ action: "search", from, to });
@@ -266,12 +544,12 @@
         const data = await res.json();
 
         if (data.error) {
-          area.innerHTML = `<div class="pole-section">${data.error}</div>`;
+          area.innerHTML = `<div class="pole-section"><div class="empty">${data.error}</div></div>`;
           return;
         }
 
         if (!data.poles || !data.poles.length) {
-          area.innerHTML = `<div class="pole-section">「${from}」から「${to}」へ直通する系統が見つかりませんでした。</div>`;
+          area.innerHTML = `<div class="pole-section"><div class="empty">「${from}」から「${to}」へ直通する系統が見つかりませんでした。</div></div>`;
           return;
         }
 
@@ -304,7 +582,7 @@
           area.appendChild(section);
         });
       } catch (e) {
-        area.innerHTML = `<div class="pole-section">検索に失敗しました。</div>`;
+        area.innerHTML = `<div class="pole-section"><div class="empty">検索に失敗しました。</div></div>`;
       }
     }
 
