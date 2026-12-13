@@ -268,7 +268,14 @@
     }
     .manual-btn:active { background: #e8f3ff; }
 
-    /* 自由検索フォーム */
+    /* 自由検索フォーム・入れ替え・履歴 */
+    .search-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .search-fields { flex: 1; }
     .search-box input {
       width: 100%;
       padding: 11px 14px;
@@ -280,7 +287,21 @@
       color: var(--bus-navy);
       outline: none;
     }
+    .search-fields input:last-child { margin-bottom: 0; }
     .search-box input:focus { border-color: var(--bus-blue); }
+    .swap-btn {
+      background: var(--bus-cream);
+      color: var(--bus-blue);
+      border: 2px solid var(--bus-blue);
+      border-radius: 12px;
+      width: 42px;
+      height: 72px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .swap-btn:active { background: #e8f3ff; }
     .search-submit {
       width: 100%;
       background: var(--bus-blue);
@@ -292,6 +313,38 @@
       font-weight: bold;
       cursor: pointer;
       box-shadow: 0 3px 8px rgba(30, 114, 189, 0.3);
+    }
+    .history-wrap { margin-top: 10px; }
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #6b7f91;
+      margin-bottom: 6px;
+    }
+    .history-clear {
+      background: none;
+      border: none;
+      color: var(--bus-blue);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .history-chip {
+      background: var(--bus-cream);
+      color: var(--bus-navy);
+      border: 1.5px solid var(--bus-cream-border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
     }
     .route-tags {
       font-size: 12px;
@@ -350,15 +403,21 @@
   <!-- タブ2：自由検索 -->
   <div id="viewSearch" style="display:none;">
     <div class="search-box">
-      <input type="text" id="fromStop" placeholder="乗るバス停（例: 横浜駅前）" />
-      <input type="text" id="toStop" placeholder="降りるバス停（例: 貯木場前）" />
+      <div class="search-inputs">
+        <div class="search-fields">
+          <input type="text" id="fromStop" placeholder="乗るバス停（例: 横浜駅前）" />
+          <input type="text" id="toStop" placeholder="降りるバス停（例: 貯木場前）" />
+        </div>
+        <button class="swap-btn" onclick="swapStops()" title="行き帰りを入れ替え">⇅</button>
+      </div>
       <button class="search-submit" onclick="searchFreeBus()">のりばと接近情報を検索</button>
+      <div id="historyArea"></div>
     </div>
     <div id="searchResult"></div>
   </div>
 
   <script>
-    const GAS_URL = "YOUR_GAS_WEB_APP_URL"; // ← GASのウェブアプリURLに書き換え
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyoz5Iq7LCqFlvjjAeuOvqEwFvMUjrXcZWM5LhVzmaefX90O8HwDs-ryi88zeIIJvd0/exec"; // ← GASのウェブアプリURLに書き換え
     let currentDir = "toChoboku";
 
     function switchTab(tab) {
@@ -536,6 +595,7 @@
         return;
       }
 
+      saveSearchHistory(from, to);
       area.innerHTML = `<div class="pole-section"><div class="empty">検索中...</div></div>`;
 
       try {
@@ -586,8 +646,63 @@
       }
     }
 
-    renderManualButtons();
-    loadData();
+    function swapStops() {
+      const fromEl = document.getElementById("fromStop");
+      const toEl = document.getElementById("toStop");
+      const tmp = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value = tmp;
+    }
+
+    function saveSearchHistory(from, to) {
+      let list = JSON.parse(localStorage.getItem("bus_search_history") || "[]");
+      list = list.filter(item => !(item.from === from && item.to === to));
+      list.unshift({ from, to });
+      if (list.length > 6) list = list.slice(0, 6);
+      localStorage.setItem("bus_search_history", JSON.stringify(list));
+      renderSearchHistory();
+    }
+
+    function renderSearchHistory() {
+      const area = document.getElementById("historyArea");
+      const list = JSON.parse(localStorage.getItem("bus_search_history") || "[]");
+      if (!list.length) {
+        area.innerHTML = "";
+        return;
+      }
+      const chips = list.map((item, idx) =>
+        `<button class="history-chip" onclick="applyHistory(${idx})">${item.from} → ${item.to}</button>`
+      ).join("");
+      area.innerHTML = `
+        <div class="history-wrap">
+          <div class="history-head">
+            <span>最近の検索</span>
+            <button class="history-clear" onclick="clearSearchHistory()">履歴を消す</button>
+          </div>
+          <div class="history-list">${chips}</div>
+        </div>
+      `;
+    }
+
+    function applyHistory(idx) {
+      const list = JSON.parse(localStorage.getItem("bus_search_history") || "[]");
+      if (!list[idx]) return;
+      document.getElementById("fromStop").value = list[idx].from;
+      document.getElementById("toStop").value = list[idx].to;
+      searchFreeBus();
+    }
+
+    function clearSearchHistory() {
+      localStorage.removeItem("bus_search_history");
+      renderSearchHistory();
+    }
+
+    // 時刻に合わせて初期方向を決定（4:00〜14:59は行き、15:00以降は帰り）
+    const hour = new Date().getHours();
+    const initialDir = (hour >= 4 && hour < 15) ? "toSakuragi" : "toChoboku";
+
+    renderSearchHistory();
+    switchDir(initialDir);
     setInterval(loadData, 30000);
 
     if ("serviceWorker" in navigator) {
