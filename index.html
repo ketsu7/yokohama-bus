@@ -225,9 +225,20 @@
       margin-bottom: 4px;
     }
 
-    .riding-sub {
-      font-size: 13px;
+    .riding-eta {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .riding-live {
+      font-size: 12px;
       opacity: 0.92;
+      margin-top: 6px;
     }
 
     /* 接近バスカード */
@@ -570,7 +581,7 @@
       `).join("");
     }
 
-    // 安全な時刻フォーマット（Invalid Date防止）
+    // 安全な時刻フォーマット
     function formatUpdatedTime(isoStr) {
       const d = isoStr ? new Date(isoStr) : new Date();
       const target = isNaN(d.getTime()) ? new Date() : d;
@@ -613,7 +624,7 @@
       }
     }
 
-    // 乗車中バナー描画
+    // 乗車中バナー描画（到着予定時刻＋リアルタイム位置併記）
     function renderRiding(ride) {
       const container = document.getElementById("ridingContainer");
       if (!ride) {
@@ -621,11 +632,30 @@
         return;
       }
 
-      let liveInfo = `到着目安: ${ride.scheduledTime || "--:--"} 頃`;
+      const poleText = ride.poleNum
+        ? (/^\d+$/.test(String(ride.poleNum)) ? `（${ride.poleNum}番のりば）` : `（${ride.poleNum}）`)
+        : "";
+
+      let etaText = `🕒 ${ride.destName} 到着予定：${ride.scheduledTime || "--:--"} 頃`;
+      let liveText = "";
+
       if (ride.live) {
-        liveInfo = ride.live.stopsToDest === 0
-          ? `まもなく「${ride.destName}」に到着します`
-          : `「${ride.destName}」まであと ${ride.live.stopsToDest} 個（現在: ${ride.live.currentStopName}）`;
+        if (ride.live.stopsToDest === 0) {
+          etaText = `🕒 まもなく「${ride.destName}」に到着します`;
+          liveText = `📍 現在：${ride.live.currentStopName} 付近`;
+        } else {
+          const estMin = Math.max(2, Math.round(ride.live.stopsToDest * 1.5));
+          const estDate = new Date(Date.now() + estMin * 60000);
+          const estTime = estDate.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", hour12: false });
+          etaText = `🕒 ${ride.destName} 到着予定：${estTime} 頃`;
+          liveText = `📍 あと ${ride.live.stopsToDest} 個（${ride.live.currentStopName} 通過）`;
+        }
+      } else if (ride.boardedAt) {
+        const bDate = new Date(ride.boardedAt);
+        if (!isNaN(bDate.getTime())) {
+          const bTime = bDate.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", hour12: false });
+          liveText = `⏱ ${bTime} 乗車（手動登録）`;
+        }
       }
 
       container.innerHTML = `
@@ -634,8 +664,9 @@
             <span class="riding-badge">🚌 乗車中（${ride.destName} ゆき）</span>
             <button class="clear-ride-btn" onclick="clearRide()">降りた</button>
           </div>
-          <div class="riding-route">${ride.routeTitle}</div>
-          <div class="riding-sub">${liveInfo}</div>
+          <div class="riding-route">${ride.routeTitle}${poleText}</div>
+          <div class="riding-eta">${etaText}</div>
+          ${liveText ? `<div class="riding-live">${liveText}</div>` : ""}
         </div>
       `;
     }
@@ -654,7 +685,6 @@
             { key: "桜木町方面", title: "貯木場前（桜木町駅前方面）" }
           ];
 
-      // 想定外ののりば番号が返ってきた場合も拾う
       const knownKeys = new Set(poleConfigs.map(c => c.key));
       Object.keys(approaching).forEach(k => {
         if (!knownKeys.has(k)) {
@@ -819,7 +849,6 @@
         return;
       }
 
-      // 下のバス停入力欄にも1本目を自動セット
       document.getElementById("fromStopInput").value = legs[0].from;
       document.getElementById("toStopInput").value = legs[0].to;
 
@@ -853,7 +882,6 @@
       resultArea.innerHTML = html;
     }
 
-    // 検索結果ののりば・接近バスHTML生成
     function renderSearchPolesHtml(data, targetRouteNum) {
       if (data.error) {
         return `<div style="color:#d9534f;font-size:13px;">${data.error}</div>`;
