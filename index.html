@@ -689,10 +689,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 8px;
+      padding: 7px 9px;
       background: #fff;
-      border-radius: 8px;
-      margin-bottom: 5px;
+      border-radius: 9px;
+      margin-bottom: 6px;
       border: 1px solid #dbeafe;
     }
 
@@ -700,10 +700,16 @@
       margin-bottom: 0;
     }
 
-    .tt-next-left {
+    .tt-next-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tt-next-top {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .tt-next-time {
@@ -713,16 +719,35 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .tt-next-arr {
-      font-size: 11px;
-      color: #64748b;
-    }
-
     .tt-next-remain {
       font-size: 12px;
       font-weight: 800;
       color: #d97706;
       white-space: nowrap;
+    }
+
+    .tt-next-sub {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .tt-ride-btn {
+      background: var(--bus-blue);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tt-ride-btn:active {
+      background: var(--bus-blue-dark);
+      transform: scale(0.95);
     }
 
     /* 系統カラーバッジ */
@@ -811,17 +836,44 @@
     .tt-min-rt.rt-8 { background: #15803d; }
     .tt-min-rt.rt-58 { background: #c2410c; }
 
+    /* タップ詳細 ＋ 乗車登録バー */
     .tt-detail-bar {
-      padding: 8px 14px;
+      padding: 9px 12px;
       background: #0f172a;
       color: #ffbe3b;
       font-size: 12px;
       font-weight: 700;
       display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .tt-detail-bar.show {
-      display: block;
+      display: flex;
+    }
+
+    .tt-detail-text {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.35;
+    }
+
+    .tt-detail-btn {
+      background: var(--accent-amber);
+      color: #1e293b;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tt-detail-btn:active {
+      transform: scale(0.95);
     }
 
     .tt-footer {
@@ -974,7 +1026,7 @@
           <span class="rt-badge rt-26">26</span>
           <span class="rt-badge rt-8">8</span>
           <span class="rt-badge rt-58">58</span>
-          <span>タップで着時刻</span>
+          <span>タップで着時刻・乗車</span>
         </div>
         <a
           class="tt-ext-link"
@@ -996,6 +1048,7 @@
     const timetableCache = {};
     let ttActiveCal = getDefaultCalType();
     let ttActivePole = "all";
+    let ttRenderedList = [];
 
     function getDefaultCalType() {
       const day = new Date().getDay();
@@ -1128,7 +1181,7 @@
         const bDate = new Date(ride.boardedAt);
         if (!isNaN(bDate.getTime())) {
           const bTime = bDate.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", hour12: false });
-          liveText = `▶ ${bTime} 乗車（手動登録）`;
+          liveText = `▶ ${bTime} 乗車登録`;
         }
       }
 
@@ -1366,14 +1419,49 @@
       }
     }
 
-    function showTtDetail(btnEl, dep, arr, routeNum, poleNum) {
+    // 時刻表から直接「乗った！」登録
+    async function rideFromTimetable(idx) {
+      const item = ttRenderedList[idx];
+      if (!item) return;
+
+      const poleLabel = /^\d+$/.test(String(item.poleNum)) ? `${item.poleNum}番のりば` : (item.poleNum || "");
+      const arrLine = item.arr ? `\n到着予定: ${item.arr} 頃` : "";
+      const confirmMsg = `「${item.routeNum}系統（${item.dep}発${poleLabel ? "・" + poleLabel : ""}）」に乗ったことを共有しますか？${arrLine}`;
+      if (!confirm(confirmMsg)) return;
+
+      try {
+        const params = new URLSearchParams({
+          action: "ride",
+          dir: currentDir,
+          routeNum: item.routeNum || "",
+          routeTitle: item.routeTitle || `${item.routeNum}系統`,
+          poleNum: item.poleNum || "",
+          scheduledArr: item.arr || "",
+          isManual: "1"
+        });
+        await fetch(`${GAS_URL}?${params}`);
+        closeTimetableModal();
+        loadData();
+      } catch (err) {
+        alert("乗車登録の通信に失敗しました。");
+      }
+    }
+
+    // 時間帯表のチップをタップした時の詳細バー表示
+    function showTtDetail(btnEl, idx) {
+      const item = ttRenderedList[idx];
+      if (!item) return;
+
       document.querySelectorAll(".tt-min-chip.selected").forEach(el => el.classList.remove("selected"));
       if (btnEl) btnEl.classList.add("selected");
 
-      const poleLabel = /^\d+$/.test(poleNum) ? `${poleNum}番のりば` : poleNum;
-      const arrLabel = arr ? ` → 到着予定 ${arr}` : "";
+      const poleLabel = /^\d+$/.test(String(item.poleNum)) ? `${item.poleNum}番のりば` : (item.poleNum || "");
+      const arrLabel = item.arr ? ` → ${item.arr}着` : "";
       const bar = document.getElementById("ttDetailBar");
-      bar.textContent = `🚌 ${routeNum}系統（${poleLabel}） ${dep}発${arrLabel}`;
+      bar.innerHTML = `
+        <div class="tt-detail-text">🚌 ${item.routeNum}系統${poleLabel ? `（${poleLabel}）` : ""}<br>${item.dep}発${arrLabel}</div>
+        <button class="tt-detail-btn" onclick="rideFromTimetable(${idx})">乗った！</button>
+      `;
       bar.classList.add("show");
     }
 
@@ -1386,6 +1474,8 @@
       const list = ttActivePole === "all"
         ? rawList
         : rawList.filter(item => item.poleNum === ttActivePole);
+
+      ttRenderedList = list;
 
       if (!list.length) {
         bodyEl.innerHTML = `
@@ -1402,25 +1492,31 @@
       const isTodayCal = ttActiveCal === getDefaultCalType();
 
       // 次の発車（最大4本）
-      const upcoming = list.filter(item => timeStrToMin(item.dep) >= nowMin).slice(0, 4);
+      const indexedList = list.map((item, idx) => ({ item, idx }));
+      const upcoming = indexedList.filter(x => timeStrToMin(x.item.dep) >= nowMin).slice(0, 4);
       let html = "";
 
       if (upcoming.length) {
         html += `<div class="tt-next-box">`;
         html += `<div class="tt-next-title">🚌 次の発車（現在時刻以降）</div>`;
-        upcoming.forEach(item => {
+        upcoming.forEach(({ item, idx }) => {
           const diff = timeStrToMin(item.dep) - nowMin;
           const remainText = diff === 0 ? "まもなく発車" : `あと ${diff} 分`;
-          const poleLabel = /^\d+$/.test(item.poleNum) ? `${item.poleNum}番` : "";
+          const poleLabel = /^\d+$/.test(String(item.poleNum)) ? `${item.poleNum}番のりば` : "";
+          const subParts = [poleLabel, item.arr ? `${item.arr}着` : ""].filter(Boolean).join(" / ");
           const rtCls = routeColorClass(item.routeNum);
+
           html += `
             <div class="tt-next-row">
-              <div class="tt-next-left">
-                <span class="tt-next-time">${item.dep}</span>
-                <span class="rt-badge ${rtCls}">${item.routeNum}系統</span>
-                <span class="tt-next-arr">${poleLabel ? poleLabel + " / " : ""}${item.arr ? item.arr + "着" : ""}</span>
+              <div class="tt-next-info">
+                <div class="tt-next-top">
+                  <span class="tt-next-time">${item.dep}</span>
+                  <span class="rt-badge ${rtCls}">${item.routeNum}系統</span>
+                  <span class="tt-next-remain">${remainText}</span>
+                </div>
+                ${subParts ? `<div class="tt-next-sub">${subParts}</div>` : ""}
               </div>
-              <span class="tt-next-remain">${remainText}</span>
+              <button class="tt-ride-btn" onclick="rideFromTimetable(${idx})">乗った！</button>
             </div>
           `;
         });
@@ -1431,10 +1527,10 @@
 
       // 時間帯ごとにグループ化
       const byHour = {};
-      list.forEach(item => {
+      indexedList.forEach(({ item, idx }) => {
         const h = parseInt(item.dep.split(":")[0], 10);
         if (!byHour[h]) byHour[h] = [];
-        byHour[h].push(item);
+        byHour[h].push({ item, idx });
       });
 
       const hours = Object.keys(byHour).map(Number).sort((a, b) => a - b);
@@ -1443,14 +1539,14 @@
         html += `<div class="tt-hour-row ${isCurrentHour ? "current-hour" : ""}">`;
         html += `<div class="tt-hour-label">${h}</div>`;
         html += `<div class="tt-mins-wrap">`;
-        byHour[h].forEach(item => {
+        byHour[h].forEach(({ item, idx }) => {
           const minPart = item.dep.split(":")[1] || "00";
           const isPast = isTodayCal && timeStrToMin(item.dep) < nowMin;
           const rtCls = routeColorClass(item.routeNum);
           html += `
             <button
               class="tt-min-chip ${isPast ? "past" : ""}"
-              onclick="showTtDetail(this, '${item.dep}', '${item.arr}', '${item.routeNum}', '${item.poleNum}')"
+              onclick="showTtDetail(this, ${idx})"
             >
               <span class="tt-min-num">${minPart}</span>
               <span class="tt-min-rt ${rtCls}">${item.routeNum}</span>
