@@ -1,748 +1,1002 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>のりのりバスのり</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#3ab2f2">
-  <link rel="apple-touch-icon" href="icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="のりのりバスのり">
+  <link rel="icon" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <style>
     :root {
-      --sky-top: #3ab2f2;
-      --sky-bottom: #9ae8df;
-      --bus-blue: #1e72bd;
-      --bus-navy: #1c3d5a;
-      --bus-cream: #fff9e8;
-      --bus-cream-border: #f0dfa8;
-      --led-bg: #262c34;
-      --led-orange: #ffab40;
-      --card-bg: rgba(255, 255, 255, 0.94);
+      --bus-blue: #0f5298;
+      --bus-blue-dark: #0a3b70;
+      --bus-light: #d6ecfa;
+      --cream-bg: #f8f6eb;
+      --cream-border: #e6dfc3;
+      --text-main: #1f2937;
+      --text-sub: #555e68;
+      --accent-amber: #f59e0b;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
-      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", -apple-system, BlinkMacSystemFont, sans-serif;
       margin: 0;
-      padding: 0 14px 28px;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: linear-gradient(180deg, #4da8e2 0%, #82ccf2 45%, #b6e3fa 100%);
       min-height: 100vh;
-      background: linear-gradient(180deg, var(--sky-top) 0%, #72d2f0 32%, var(--sky-bottom) 100%);
-      background-attachment: fixed;
-      color: var(--bus-navy);
+      color: var(--text-main);
     }
 
-    /* アプリ上部ヘッダー */
-    .app-bar {
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 40px;
+    }
+
+    /* ヘッダー */
+    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 2px 10px;
+      margin-bottom: 14px;
     }
-    .app-brand {
+
+    .title-wrap {
       display: flex;
       align-items: center;
       gap: 10px;
     }
+
     .app-icon {
-      width: 38px;
-      height: 38px;
+      width: 42px;
+      height: 42px;
       border-radius: 10px;
-      box-shadow: 0 2px 6px rgba(28, 61, 90, 0.2);
-      border: 2px solid #fff;
-      object-fit: cover;
-    }
-    .app-title {
-      font-size: 19px;
-      font-weight: 800;
-      color: #fff;
-      text-shadow: 0 2px 4px rgba(28, 61, 90, 0.25);
-      letter-spacing: 0.03em;
-    }
-    .refresh-btn {
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--bus-blue);
-      border: 2px solid #fff;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(28, 61, 90, 0.14);
-    }
-    .refresh-btn:active { transform: scale(0.96); }
-
-    /* メインタブ */
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 10px;
-      border: 2px solid rgba(255, 255, 255, 0.6);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.45);
-      color: var(--bus-navy);
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .tab-btn.active {
-      background: var(--bus-blue);
-      color: #fff;
-      border-color: #fff;
-      box-shadow: 0 3px 8px rgba(28, 61, 90, 0.22);
-    }
-
-    /* 行き・帰り切替（方向幕風） */
-    .dir-switch {
-      display: flex;
-      background: var(--led-bg);
-      border: 3px solid var(--bus-cream);
-      border-radius: 16px;
-      padding: 4px;
-      margin-bottom: 14px;
-      gap: 4px;
-      box-shadow: 0 4px 10px rgba(28, 61, 90, 0.2);
-    }
-    .dir-btn {
-      flex: 1;
-      padding: 10px 6px;
-      border: none;
-      border-radius: 11px;
-      background: transparent;
-      color: #8f9aa8;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .dir-btn.active {
-      background: #37404c;
-      color: var(--led-orange);
-      text-shadow: 0 0 8px rgba(255, 171, 64, 0.45);
-    }
-
-    /* 乗車中バナー（市営バス風カード＋LED表示） */
-    .ride-banner {
-      background: var(--bus-cream);
-      border: 3px solid var(--bus-blue);
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 12px rgba(28, 61, 90, 0.18);
-    }
-    .ride-banner-head {
+      background: #fff;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
     }
-    .ride-badge {
+
+    .app-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .app-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 45, 90, 0.25);
+      letter-spacing: 0.02em;
+    }
+
+    .refresh-btn {
+      background: #fff;
+      color: var(--bus-blue);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 上部メインタブ */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .main-tab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--bus-light);
+      color: var(--bus-blue);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .main-tab-btn.active {
       background: var(--bus-blue);
       color: #fff;
-      font-size: 12px;
-      font-weight: bold;
+      box-shadow: 0 3px 8px rgba(15, 82, 152, 0.3);
+    }
+
+    /* 方向切り替えスイッチ */
+    .dir-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #1e293b;
+      border-radius: 999px;
+      padding: 4px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .dir-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .dir-btn.active {
+      background: #334155;
+      color: var(--accent-amber);
+    }
+
+    /* カード共通 */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(0, 40, 80, 0.08);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 18px;
+      border-radius: 3px;
+      background: var(--bus-blue);
+      flex-shrink: 0;
+    }
+
+    /* 乗車中バナー */
+    .riding-card {
+      background: linear-gradient(135deg, #0f5298 0%, #1d6fc2 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(15, 82, 152, 0.28);
+    }
+
+    .riding-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .riding-badge {
+      background: var(--accent-amber);
+      color: #1e293b;
+      font-size: 11px;
+      font-weight: 800;
       padding: 3px 10px;
       border-radius: 999px;
     }
-    .ride-route {
-      font-size: 14px;
-      font-weight: bold;
-      color: var(--bus-navy);
-      margin: 0 0 8px 0;
-    }
-    .led-panel {
-      background: var(--led-bg);
-      color: var(--led-orange);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-    .eta {
-      font-size: 20px;
-      font-weight: bold;
-      letter-spacing: 0.03em;
-      text-shadow: 0 0 8px rgba(255, 171, 64, 0.4);
-    }
-    .live-sub {
-      font-size: 12px;
-      color: #dbe6f2;
-      margin-top: 4px;
-    }
-    .clear-btn {
-      width: 100%;
-      background: #fff;
-      color: var(--bus-blue);
-      border: 2px solid var(--bus-blue);
+
+    .clear-ride-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
       border-radius: 999px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: bold;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    /* 各セクションカード */
-    .pole-section, .manual-section, .search-box {
-      background: var(--card-bg);
-      border: 2px solid #fff;
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 12px rgba(28, 61, 90, 0.12);
-    }
-    .pole-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15px;
+    .riding-route {
+      font-size: 17px;
       font-weight: 800;
-      color: var(--bus-navy);
-      margin-bottom: 10px;
-    }
-    .pole-title::before {
-      content: "";
-      display: inline-block;
-      width: 6px;
-      height: 18px;
-      background: var(--bus-blue);
-      border-radius: 999px;
+      margin-bottom: 4px;
     }
 
-    /* バス接近カード */
-    .bus-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 12px;
-      background: var(--bus-cream);
-      border: 1.5px solid var(--bus-cream-border);
-      border-radius: 14px;
-      margin-bottom: 8px;
+    .riding-sub {
+      font-size: 13px;
+      opacity: 0.92;
     }
-    .bus-card:last-child { margin-bottom: 0; }
-    .bus-info { font-size: 14px; }
-    .route-name { font-weight: 800; color: var(--bus-navy); }
-    .status-text { font-size: 12px; color: #4c647a; margin-top: 3px; }
+
+    /* 接近バスカード */
+    .bus-card {
+      background: var(--cream-bg);
+      border: 1px solid var(--cream-border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bus-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .bus-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .route-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .status-text {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
     .ride-btn {
       background: var(--bus-blue);
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 9px 14px;
+      padding: 9px 16px;
       font-size: 13px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 2px 5px rgba(30, 114, 189, 0.3);
-    }
-    .ride-btn:active { transform: scale(0.96); }
-
-    /* 手動登録ボタン */
-    .manual-grid { display: flex; gap: 8px; }
-    .manual-btn {
-      flex: 1;
-      background: var(--bus-cream);
-      color: var(--bus-blue);
-      border: 2px solid var(--bus-blue);
-      border-radius: 14px;
-      padding: 10px 6px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
-    }
-    .manual-btn span {
-      display: block;
-      font-size: 11px;
-      font-weight: normal;
-      color: #4c647a;
-      margin-top: 2px;
-    }
-    .manual-btn:active { background: #e8f3ff; }
-
-    /* 自由検索フォーム・入れ替え・履歴 */
-    .search-inputs {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .search-fields { flex: 1; }
-    .search-box input {
-      width: 100%;
-      padding: 11px 14px;
-      margin-bottom: 8px;
-      border: 2px solid #d5e6f5;
-      border-radius: 12px;
-      font-size: 15px;
-      background: #fff;
-      color: var(--bus-navy);
-      outline: none;
-    }
-    .search-fields input:last-child { margin-bottom: 0; }
-    .search-box input:focus { border-color: var(--bus-blue); }
-    .swap-btn {
-      background: var(--bus-cream);
-      color: var(--bus-blue);
-      border: 2px solid var(--bus-blue);
-      border-radius: 12px;
-      width: 42px;
-      height: 72px;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
       flex-shrink: 0;
     }
-    .swap-btn:active { background: #e8f3ff; }
-    .search-submit {
+
+    .ride-btn:active {
+      background: var(--bus-blue-dark);
+      transform: scale(0.96);
+    }
+
+    .empty-text {
+      font-size: 13px;
+      color: var(--text-sub);
+      padding: 4px 2px;
+    }
+
+    /* 手動乗車ボタン（リストにない時） */
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .manual-btn {
+      background: var(--cream-bg);
+      border: 1.5px solid #2b6cb0;
+      border-radius: 12px;
+      padding: 11px 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .manual-btn:active {
+      background: #e6eff8;
+      transform: scale(0.97);
+    }
+
+    .manual-route {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--bus-blue);
+      margin-bottom: 2px;
+    }
+
+    .manual-pole {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .updated-at {
+      text-align: right;
+      font-size: 12px;
+      color: #1e3a5f;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* 検索タブ UI */
+    .share-textarea {
+      width: 100%;
+      min-height: 120px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .share-textarea:focus {
+      outline: none;
+      border-color: var(--bus-blue);
+    }
+
+    .share-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .primary-btn {
       width: 100%;
       background: var(--bus-blue);
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 11px;
-      font-size: 15px;
-      font-weight: bold;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 3px 8px rgba(30, 114, 189, 0.3);
-    }
-    .history-wrap { margin-top: 10px; }
-    .history-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: #6b7f91;
-      margin-bottom: 6px;
-    }
-    .history-clear {
-      background: none;
-      border: none;
-      color: var(--bus-blue);
-      font-size: 11px;
-      cursor: pointer;
-      padding: 0;
-    }
-    .history-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .history-chip {
-      background: var(--bus-cream);
-      color: var(--bus-navy);
-      border: 1.5px solid var(--bus-cream-border);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .route-tags {
-      font-size: 12px;
-      color: var(--bus-blue);
-      font-weight: bold;
-      margin-bottom: 8px;
-      line-height: 1.5;
     }
 
-    .empty {
+    .primary-btn:active {
+      background: var(--bus-blue-dark);
+    }
+
+    .sub-clear-btn {
+      background: #e2e8f0;
+      color: #475569;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 14px;
       font-size: 13px;
-      color: #6b7f91;
-      padding: 6px 2px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
-    .meta-time {
-      font-size: 11px;
-      color: rgba(28, 61, 90, 0.75);
-      text-align: right;
-      margin-top: 2px;
-      font-weight: bold;
+
+    .stop-search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    .share-textarea {
+
+    .stop-inputs {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .text-input {
       width: 100%;
-      min-height: 92px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
       padding: 10px 12px;
-      margin-bottom: 8px;
-      border: 2px solid #d5e6f5;
-      border-radius: 12px;
-      font-size: 13px;
+      font-size: 14px;
       font-family: inherit;
-      color: var(--bus-navy);
-      resize: vertical;
+    }
+
+    .text-input:focus {
       outline: none;
+      border-color: var(--bus-blue);
     }
-    .share-textarea:focus { border-color: var(--bus-blue); }
-    .segment-head {
-      font-size: 12px;
-      font-weight: bold;
+
+    .swap-btn {
+      width: 40px;
+      height: 44px;
+      border: none;
+      border-radius: 10px;
+      background: #dbeafe;
       color: var(--bus-blue);
-      margin-bottom: 6px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-    .schedule-text {
-      font-size: 12px;
-      font-weight: bold;
-      color: var(--bus-blue);
-      margin-top: 3px;
+
+    .swap-btn:active {
+      background: #bfdbfe;
     }
   </style>
 </head>
 <body>
-  <div class="app-bar">
-    <div class="app-brand">
-      <img src="icon.png" alt="" class="app-icon" onerror="this.style.display='none'">
-      <div class="app-title">のりのりバスのり</div>
-    </div>
-    <button class="refresh-btn" onclick="loadData()">↻ 更新</button>
-  </div>
-
-  <div class="tabs">
-    <button id="tabHome" class="tab-btn active" onclick="switchTab('home')">いつもの経路</button>
-    <button id="tabSearch" class="tab-btn" onclick="switchTab('search')">のりば・接近検索</button>
-  </div>
-
-  <!-- タブ1：いつもの経路 -->
-  <div id="viewHome">
-    <div class="dir-switch">
-      <button id="dirToChoboku" class="dir-btn active" onclick="switchDir('toChoboku')">桜木町 → 貯木場</button>
-      <button id="dirToSakuragi" class="dir-btn" onclick="switchDir('toSakuragi')">貯木場 → 桜木町</button>
-    </div>
-
-    <div id="rideArea"></div>
-    <div id="polesArea"><div class="pole-section"><div class="empty">読み込み中...</div></div></div>
-
-    <div class="manual-section">
-      <div class="pole-title">リストにない時（始発など）</div>
-      <div class="manual-grid" id="manualGrid"></div>
-    </div>
-
-    <div id="updatedAt" class="meta-time"></div>
-  </div>
-
-  <!-- タブ2：自由検索 -->
-  <div id="viewSearch" style="display:none;">
-    <div class="search-box">
-      <div class="pole-title">📲 Yahoo! / ジョルダン共有から解析</div>
-      <textarea id="shareText" class="share-textarea" placeholder="Yahoo!乗換案内やジョルダン乗換案内の共有テキストをここに貼り付け（Androidは共有メニューから直接送れます）"></textarea>
-      <button class="search-submit" onclick="parseAndSearchSharedText()">市営バス区間の接近情報を調べる</button>
-    </div>
-    <div class="search-box">
-      <div class="search-inputs">
-        <div class="search-fields">
-          <input type="text" id="fromStop" placeholder="乗るバス停（例: 横浜駅前）" />
-          <input type="text" id="toStop" placeholder="降りるバス停（例: 貯木場前）" />
+  <div class="container">
+    <!-- ヘッダー -->
+    <header class="header">
+      <div class="title-wrap">
+        <div class="app-icon">
+          <img src="icon.png" alt="バス" onerror="this.style.display='none'; this.parentElement.textContent='🚌';" />
         </div>
-        <button class="swap-btn" onclick="swapStops()" title="行き帰りを入れ替え">⇅</button>
+        <div class="app-title">のりのりバスのり</div>
       </div>
-      <button class="search-submit" onclick="searchFreeBus()">のりばと接近情報を検索</button>
-      <div id="historyArea"></div>
+      <button class="refresh-btn" onclick="manualRefresh()">↻ 更新</button>
+    </header>
+
+    <!-- メインタブ -->
+    <div class="main-tabs">
+      <button id="tabHomeBtn" class="main-tab-btn active" onclick="switchMainTab('home')">いつもの経路</button>
+      <button id="tabSearchBtn" class="main-tab-btn" onclick="switchMainTab('search')">のりば・接近検索</button>
     </div>
-    <div id="searchResult"></div>
+
+    <!-- ビュー1: いつもの経路 -->
+    <div id="viewHome">
+      <div class="dir-switch">
+        <button id="dirToChobokuBtn" class="dir-btn active" onclick="switchDir('toChoboku')">桜木町 → 貯木場</button>
+        <button id="dirToSakuragiBtn" class="dir-btn" onclick="switchDir('toSakuragi')">貯木場 → 桜木町</button>
+      </div>
+
+      <!-- 乗車中ステータス -->
+      <div id="ridingContainer"></div>
+
+      <!-- のりば別接近リスト -->
+      <div id="polesContainer">
+        <div class="card">
+          <div class="empty-text">読み込み中...</div>
+        </div>
+      </div>
+
+      <!-- リストにない時（始発など） -->
+      <div class="card">
+        <div class="section-title">リストにない時（始発など）</div>
+        <div id="manualButtonsGrid" class="manual-grid"></div>
+      </div>
+
+      <div id="updatedAtText" class="updated-at">最終更新: --:--:--</div>
+    </div>
+
+    <!-- ビュー2: のりば・接近検索 -->
+    <div id="viewSearch" style="display: none;">
+      <!-- Yahoo! / ジョルダン共有解析 -->
+      <div class="card">
+        <div class="section-title">📱 Yahoo! / ジョルダン共有から解析</div>
+        <textarea
+          id="shareTextInput"
+          class="share-textarea"
+          placeholder="Yahoo!乗換案内やジョルダンでコピーした経路テキストをそのまま貼り付けてください"
+        ></textarea>
+        <div class="share-actions">
+          <button class="primary-btn" onclick="analyzeSharedText()">市営バス区間の接近情報を調べる</button>
+          <button class="sub-clear-btn" onclick="clearShareInput()">クリア</button>
+        </div>
+      </div>
+
+      <!-- バス停名指定検索 -->
+      <div class="card">
+        <div class="stop-search-row">
+          <div class="stop-inputs">
+            <input id="fromStopInput" type="text" class="text-input" placeholder="乗るバス停（例: 横浜駅前）" />
+            <input id="toStopInput" type="text" class="text-input" placeholder="降りるバス停（例: 貯木場前）" />
+          </div>
+          <button class="swap-btn" onclick="swapStops()" title="出発と到着を入れ替え">⇅</button>
+        </div>
+        <button class="primary-btn" onclick="searchManualStops()">のりばと接近情報を検索</button>
+      </div>
+
+      <!-- 現在地からスポット検索 -->
+      <div class="card">
+        <div class="section-title">📍 現在地から行き先検索</div>
+        <div style="display: flex; gap: 8px;">
+          <input id="spotDestInput" type="text" class="text-input" placeholder="施設名・スポット（例: 中華街）" />
+          <button class="primary-btn" style="width: auto; padding: 10px 16px; white-space: nowrap;" onclick="searchBySpot()">検索</button>
+        </div>
+      </div>
+
+      <!-- 検索結果エリア -->
+      <div id="searchResultArea"></div>
+    </div>
   </div>
 
   <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbyoz5Iq7LCqFlvjjAeuOvqEwFvMUjrXcZWM5LhVzmaefX90O8HwDs-ryi88zeIIJvd0/exec"; // ← GASのウェブアプリURLに書き換え
-    let currentDir = "toChoboku";
+    // ▼ ここにGASのウェブアプリURL（.../exec）を貼り付けてください
+    const GAS_URL = "YOUR_GAS_WEB_APP_URL";
 
-    function switchTab(tab) {
+    let currentDir = localStorage.getItem("norinori_dir") || "toChoboku";
+    let refreshTimer = null;
+
+    // メインタブ切り替え
+    function switchMainTab(tab) {
       const isHome = tab === "home";
       document.getElementById("viewHome").style.display = isHome ? "block" : "none";
       document.getElementById("viewSearch").style.display = isHome ? "none" : "block";
-      document.getElementById("tabHome").classList.toggle("active", isHome);
-      document.getElementById("tabSearch").classList.toggle("active", !isHome);
+      document.getElementById("tabHomeBtn").classList.toggle("active", isHome);
+      document.getElementById("tabSearchBtn").classList.toggle("active", !isHome);
+
+      if (isHome) {
+        loadData();
+        startAutoRefresh();
+      } else {
+        stopAutoRefresh();
+      }
     }
 
+    // 方向切り替え（桜木町 → 貯木場 / 貯木場 → 桜木町）
     function switchDir(dir) {
       currentDir = dir;
-      document.getElementById("dirToChoboku").classList.toggle("active", dir === "toChoboku");
-      document.getElementById("dirToSakuragi").classList.toggle("active", dir === "toSakuragi");
+      localStorage.setItem("norinori_dir", dir);
+      document.getElementById("dirToChobokuBtn").classList.toggle("active", dir === "toChoboku");
+      document.getElementById("dirToSakuragiBtn").classList.toggle("active", dir === "toSakuragi");
       renderManualButtons();
-      document.getElementById("polesArea").innerHTML = `<div class="pole-section"><div class="empty">読み込み中...</div></div>`;
       loadData();
     }
 
+    // 「リストにない時（始発など）」ボタン描画
     function renderManualButtons() {
-      const grid = document.getElementById("manualGrid");
-      if (currentDir === "toChoboku") {
-        grid.innerHTML = `
-          <button class="manual-btn" onclick="setManualRide('26', '1番のりば')">26系統<span>1番のりば</span></button>
-          <button class="manual-btn" onclick="setManualRide('8', '2番のりば')">8系統<span>2番のりば</span></button>
-          <button class="manual-btn" onclick="setManualRide('58', '2番のりば')">58系統<span>2番のりば</span></button>
-        `;
-      } else {
-        grid.innerHTML = `
-          <button class="manual-btn" onclick="setManualRide('26', '貯木場前')">26系統<span>桜木町方面</span></button>
-          <button class="manual-btn" onclick="setManualRide('8', '貯木場前')">8系統<span>桜木町方面</span></button>
-          <button class="manual-btn" onclick="setManualRide('58', '貯木場前')">58系統<span>桜木町方面</span></button>
-        `;
-      }
+      const grid = document.getElementById("manualButtonsGrid");
+      const items = currentDir === "toChoboku"
+        ? [
+            { routeNum: "26", poleLabel: "1番のりば", poleVal: "1" },
+            { routeNum: "8", poleLabel: "2番のりば", poleVal: "2" },
+            { routeNum: "58", poleLabel: "2番のりば", poleVal: "2" }
+          ]
+        : [
+            { routeNum: "26", poleLabel: "貯木場前", poleVal: "桜木町方面" },
+            { routeNum: "8", poleLabel: "貯木場前", poleVal: "桜木町方面" },
+            { routeNum: "58", poleLabel: "貯木場前", poleVal: "桜木町方面" }
+          ];
+
+      grid.innerHTML = items.map(item => `
+        <button class="manual-btn" onclick="setManualRide('${item.routeNum}', '${item.poleVal}')">
+          <div class="manual-route">${item.routeNum}系統</div>
+          <div class="manual-pole">${item.poleLabel}</div>
+        </button>
+      `).join("");
     }
 
+    // 安全な時刻フォーマット（Invalid Date防止）
+    function formatUpdatedTime(isoStr) {
+      const d = isoStr ? new Date(isoStr) : new Date();
+      const target = isNaN(d.getTime()) ? new Date() : d;
+      return target.toLocaleTimeString("ja-JP", { hour12: false });
+    }
+
+    // メインデータ読み込み
     async function loadData() {
-      try {
-        const res = await fetch(`${GAS_URL}?action=status&dir=${currentDir}`);
-        const data = await res.json();
-        if (data.dir && data.dir !== currentDir) return;
-        renderRideBanner(data.currentRide);
-        renderPoles(data.approaching);
-        const t = new Date(data.updatedAt);
-        document.getElementById("updatedAt").textContent = `最終更新: ${t.toLocaleTimeString("ja-JP")}`;
-      } catch (e) {
-        document.getElementById("polesArea").innerHTML = `<div class="pole-section"><div class="empty">データの取得に失敗しました。</div></div>`;
-      }
-    }
-
-    function renderRideBanner(ride) {
-      const area = document.getElementById("rideArea");
-      if (!ride) {
-        area.innerHTML = "";
+      if (!GAS_URL || GAS_URL === "YOUR_GAS_WEB_APP_URL") {
+        document.getElementById("polesContainer").innerHTML = `
+          <div class="card" style="color:#d9534f;font-size:13px;">
+            index.html の <b>GAS_URL</b> にGoogle Apps ScriptのURLを設定してください。
+          </div>
+        `;
         return;
       }
 
-      const dest = ride.destName || "貯木場前";
-      const timeLabel = ride.scheduledTime
-        ? `${dest} ${ride.scheduledTime} 着予定`
-        : `${dest} 到着時刻を確認中`;
+      try {
+        const res = await fetch(`${GAS_URL}?action=status&dir=${encodeURIComponent(currentDir)}`);
+        const data = await res.json();
+        if (data.error) {
+          throw new Error(data.error);
+        }
+        renderRiding(data.currentRide);
+        renderPoles(data.approaching || {});
+        document.getElementById("updatedAtText").textContent = `最終更新: ${formatUpdatedTime(data.updatedAt)}`;
+      } catch (err) {
+        document.getElementById("polesContainer").innerHTML = `
+          <div class="card" style="color:#d9534f;font-size:13px;">
+            データの取得に失敗しました: ${err.message}
+          </div>
+        `;
+      }
+    }
 
-      let liveSub = "";
-      if (ride.live) {
-        const left = ride.live.stopsToDest;
-        liveSub = left > 0
-          ? `現在あと ${left} 個（${ride.live.currentStopName} 通過）`
-          : `まもなく${dest}に到着（または通過済み）`;
-      } else {
-        const boardedTime = new Date(ride.boardedAt).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
-        liveSub = `乗車登録: ${boardedTime}`;
+    function manualRefresh() {
+      const isHome = document.getElementById("viewHome").style.display !== "none";
+      if (isHome) {
+        loadData();
+      }
+    }
+
+    // 乗車中バナー描画
+    function renderRiding(ride) {
+      const container = document.getElementById("ridingContainer");
+      if (!ride) {
+        container.innerHTML = "";
+        return;
       }
 
-      area.innerHTML = `
-        <div class="ride-banner">
-          <div class="ride-banner-head">
-            <span class="ride-badge">🚌 乗車中</span>
+      let liveInfo = `到着目安: ${ride.scheduledTime || "--:--"} 頃`;
+      if (ride.live) {
+        liveInfo = ride.live.stopsToDest === 0
+          ? `まもなく「${ride.destName}」に到着します`
+          : `「${ride.destName}」まであと ${ride.live.stopsToDest} 個（現在: ${ride.live.currentStopName}）`;
+      }
+
+      container.innerHTML = `
+        <div class="riding-card">
+          <div class="riding-header">
+            <span class="riding-badge">🚌 乗車中（${ride.destName} ゆき）</span>
+            <button class="clear-ride-btn" onclick="clearRide()">降りた</button>
           </div>
-          <div class="ride-route">${ride.routeTitle}（${dest}方面）</div>
-          <div class="led-panel">
-            <div class="eta">${timeLabel}</div>
-            <div class="live-sub">${liveSub}</div>
-          </div>
-          <button class="clear-btn" onclick="clearRide()">降りた（解除）</button>
+          <div class="riding-route">${ride.routeTitle}</div>
+          <div class="riding-sub">${liveInfo}</div>
         </div>
       `;
     }
 
+    // のりば別接近カード描画
     function renderPoles(approaching) {
-      const area = document.getElementById("polesArea");
-      area.innerHTML = "";
+      const container = document.getElementById("polesContainer");
+      container.innerHTML = "";
 
-      const keys = Object.keys(approaching || {}).sort((a, b) => a.localeCompare(b, "ja", { numeric: true }));
-      if (!keys.length) {
-        area.innerHTML = `<div class="pole-section"><div class="empty">現在、接近中のバスはありません</div></div>`;
-        return;
-      }
+      const poleConfigs = currentDir === "toChoboku"
+        ? [
+            { key: "1", title: "1番のりば（26系統など）" },
+            { key: "2", title: "2番のりば（8・58系統など）" }
+          ]
+        : [
+            { key: "桜木町方面", title: "貯木場前（桜木町駅前方面）" }
+          ];
 
-      keys.forEach(num => {
-        const list = approaching[num] || [];
-        let title = `${num}番のりば`;
-        if (currentDir === "toChoboku" && num === "1") title = "1番のりば（26系統など）";
-        if (currentDir === "toChoboku" && num === "2") title = "2番のりば（8・58系統など）";
-        if (num === "桜木町方面") title = "貯木場前（桜木町方面）";
+      // 想定外ののりば番号が返ってきた場合も拾う
+      const knownKeys = new Set(poleConfigs.map(c => c.key));
+      Object.keys(approaching).forEach(k => {
+        if (!knownKeys.has(k)) {
+          poleConfigs.push({ key: k, title: `${k}のりば` });
+        }
+      });
 
+      poleConfigs.forEach(cfg => {
+        const buses = approaching[cfg.key] || [];
         const section = document.createElement("div");
-        section.className = "pole-section";
-        section.innerHTML = `<div class="pole-title">${title}</div>`;
+        section.className = "card";
 
-        if (!list.length) {
-          section.innerHTML += `<div class="empty">現在、接近中のバスはありません</div>`;
+        const titleEl = document.createElement("div");
+        titleEl.className = "section-title";
+        titleEl.textContent = cfg.title;
+        section.appendChild(titleEl);
+
+        if (!buses.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-text";
+          empty.textContent = "現在、接近中のバスはありません";
+          section.appendChild(empty);
         } else {
-          list.forEach(bus => {
+          buses.forEach(bus => {
             const distText = bus.stopsToFrom === 0
               ? "まもなく到着 / 停車中"
               : `あと ${bus.stopsToFrom} 個前（${bus.currentStopName} 通過）`;
 
-            const destLabel = currentDir === "toSakuragi" ? "桜木町" : "貯木場";
-            const schHtml = bus.scheduledDep
-              ? `<div class="schedule-text">🕒 定刻 ${bus.scheduledDep}発 → ${destLabel} ${bus.scheduledArr}着目安</div>`
-              : "";
-
             const card = document.createElement("div");
             card.className = "bus-card";
-            card.innerHTML = `
-              <div class="bus-info">
-                <div class="route-name">${bus.routeTitle}</div>
-                <div class="status-text">${distText}</div>
-                ${schHtml}
-              </div>
-              <button class="ride-btn" onclick='setRide(${JSON.stringify(bus)})'>乗った！</button>
+
+            const info = document.createElement("div");
+            info.className = "bus-info";
+            info.innerHTML = `
+              <div class="route-name">${bus.routeTitle}</div>
+              <div class="status-text">${distText}</div>
             `;
+
+            const btn = document.createElement("button");
+            btn.className = "ride-btn";
+            btn.textContent = "乗った！";
+            btn.onclick = () => setRide(bus);
+
+            card.appendChild(info);
+            card.appendChild(btn);
             section.appendChild(card);
           });
         }
-        area.appendChild(section);
+
+        container.appendChild(section);
       });
     }
 
+    // 乗車登録（接近リストから）
     async function setRide(bus) {
       if (!confirm(`「${bus.routeTitle}」に乗ったことを共有しますか？`)) return;
       const params = new URLSearchParams({
         action: "ride",
         dir: currentDir,
-        busId: bus.busId,
-        routeTitle: bus.routeTitle,
-        patternId: bus.patternId,
-        poleNum: bus.poleNum,
-        scheduledArr: bus.scheduledArr || ""
+        busId: bus.busId || "",
+        routeTitle: bus.routeTitle || "",
+        patternId: bus.patternId || "",
+        poleNum: bus.poleNum || ""
       });
       await fetch(`${GAS_URL}?${params}`);
       loadData();
     }
 
-    async function setManualRide(routeNum, poleLabel) {
-      const title = `${routeNum}系統`;
-      if (!confirm(`「${title}（${poleLabel}）」に乗ったことを共有しますか？`)) return;
+    // 乗車登録（リストにない時・手動）
+    async function setManualRide(routeNum, poleNum) {
+      if (!confirm(`「${routeNum}系統」に乗ったことを共有しますか？`)) return;
       const params = new URLSearchParams({
         action: "ride",
         dir: currentDir,
-        routeTitle: title,
         routeNum: routeNum,
-        poleNum: poleLabel,
+        poleNum: poleNum,
         isManual: "1"
       });
       await fetch(`${GAS_URL}?${params}`);
       loadData();
     }
 
+    // 乗車解除
     async function clearRide() {
+      if (!confirm("降車して乗車中表示を解除しますか？")) return;
       await fetch(`${GAS_URL}?action=clear`);
       loadData();
     }
 
-    async function searchFreeBus() {
-      const from = document.getElementById("fromStop").value.trim();
-      const to = document.getElementById("toStop").value.trim();
-      const area = document.getElementById("searchResult");
+    // ==========================================
+    // 検索タブ：Yahoo! / ジョルダン共有テキスト解析
+    // ==========================================
+    function toHalfWidth(str) {
+      return String(str || "")
+        .replace(/[！-～]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/ /g, " ")
+        .trim();
+    }
 
-      if (!from || !to) {
-        area.innerHTML = `<div class="pole-section"><div class="empty">乗るバス停と降りるバス停を入力してください。</div></div>`;
+    function cleanStopName(rawLine) {
+      return toHalfWidth(rawLine)
+        .replace(/^[■◇●○・\s]+/, "")
+        .replace(/\/.*$/, "")
+        .replace(/[\[\(（【](?:バス|市営バス|横浜市営バス|路線バス)[\]\)）】]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function extractMunicipalBusLegs(text) {
+      const body = String(text || "").split(/\n\s*(?:\(運賃内訳\)|運賃内訳|---)\s*\n/)[0];
+      const lines = body.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      const stops = [];
+      for (let i = 0; i < lines.length; i++) {
+        if (/^[■◇]/.test(lines[i])) {
+          stops.push({
+            name: cleanStopName(lines[i]),
+            betweenLines: []
+          });
+        } else if (stops.length > 0) {
+          stops[stops.length - 1].betweenLines.push(toHalfWidth(lines[i]));
+        }
+      }
+
+      const legs = [];
+      for (let i = 0; i < stops.length - 1; i++) {
+        const fromStop = stops[i].name;
+        const toStop = stops[i + 1].name;
+        const midText = stops[i].betweenLines.join("\n");
+
+        if (fromStop && toStop && /(?:横浜市営バス|横浜市営)/.test(midText)) {
+          const routeMatch = midText.match(/(\d{1,3}系統[^\n]*)/);
+          const numMatch = midText.match(/(\d{1,3})系統/);
+          const timeMatch = midText.match(/(\d{1,2}:\d{2}\s*[~～〜\-→]\s*\d{1,2}:\d{2})/);
+          const poleMatch = midText.match(/(\d+番?のりば)/);
+
+          legs.push({
+            from: fromStop,
+            to: toStop,
+            routeNum: numMatch ? String(parseInt(numMatch[1], 10)) : "",
+            routeHint: routeMatch ? routeMatch[1].trim() : "",
+            timeHint: timeMatch ? timeMatch[1].trim() : "",
+            poleHint: poleMatch ? poleMatch[1].trim() : ""
+          });
+        }
+      }
+      return legs;
+    }
+
+    function clearShareInput() {
+      document.getElementById("shareTextInput").value = "";
+      document.getElementById("searchResultArea").innerHTML = "";
+    }
+
+    async function analyzeSharedText() {
+      const rawText = document.getElementById("shareTextInput").value;
+      const resultArea = document.getElementById("searchResultArea");
+
+      const legs = extractMunicipalBusLegs(rawText);
+      if (!legs.length) {
+        resultArea.innerHTML = `<div class="card" style="color:#666;font-size:13px;">テキストから横浜市営バスの乗車区間を見つけられませんでした。</div>`;
         return;
       }
 
-      saveSearchHistory(from, to);
-      area.innerHTML = `<div class="pole-section"><div class="empty">検索中...</div></div>`;
+      // 下のバス停入力欄にも1本目を自動セット
+      document.getElementById("fromStopInput").value = legs[0].from;
+      document.getElementById("toStopInput").value = legs[0].to;
 
+      resultArea.innerHTML = `<div class="card" style="font-size:13px;">解析した ${legs.length} 区間の接近情報を取得中...</div>`;
+
+      let html = "";
+      for (let idx = 0; idx < legs.length; idx++) {
+        const leg = legs[idx];
+        const stepBadge = legs.length > 1
+          ? `<span style="background:#0f5298;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;margin-right:6px;">${idx + 1}本目</span>`
+          : "";
+        const hints = [leg.timeHint, leg.poleHint, leg.routeHint].filter(Boolean).join(" / ");
+
+        try {
+          const params = new URLSearchParams({ action: "search", from: leg.from, to: leg.to });
+          const res = await fetch(`${GAS_URL}?${params}`);
+          const data = await res.json();
+
+          html += `<div class="card">`;
+          html += `<div style="font-weight:800;font-size:15px;margin-bottom:4px;">${stepBadge}${leg.from} → ${leg.to}</div>`;
+          if (hints) {
+            html += `<div style="font-size:12px;color:#0f5298;margin-bottom:10px;">🕒 案内: ${hints}</div>`;
+          }
+          html += renderSearchPolesHtml(data, leg.routeNum);
+          html += `</div>`;
+        } catch (e) {
+          html += `<div class="card" style="color:#d9534f;font-size:13px;">${leg.from} → ${leg.to} の通信に失敗しました。</div>`;
+        }
+      }
+
+      resultArea.innerHTML = html;
+    }
+
+    // 検索結果ののりば・接近バスHTML生成
+    function renderSearchPolesHtml(data, targetRouteNum) {
+      if (data.error) {
+        return `<div style="color:#d9534f;font-size:13px;">${data.error}</div>`;
+      }
+      if (!data.poles || !data.poles.length) {
+        return `<div style="color:#666;font-size:13px;">該当する直通系統が見つかりませんでした。</div>`;
+      }
+
+      let html = "";
+      for (const p of data.poles) {
+        html += `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #eee;">`;
+        html += `<div style="font-weight:800;color:#0f5298;font-size:13px;">🚏 ${p.poleNum}のりば（${p.routes.join("・")}）</div>`;
+        if (!p.buses || !p.buses.length) {
+          html += `<div style="font-size:13px;color:#777;margin-top:4px;">現在、6個前以内に接近中のバスはありません</div>`;
+        } else {
+          for (const b of p.buses) {
+            const bNumMatch = String(b.routeTitle || "").match(/\d+/);
+            const bNum = bNumMatch ? String(parseInt(bNumMatch[0], 10)) : "";
+            const isTarget = targetRouteNum && bNum === targetRouteNum;
+            const badge = isTarget
+              ? `<span style="background:#e67e22;color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:6px;vertical-align:middle;">★案内系統</span>`
+              : "";
+            const dist = b.stopsAway === 0
+              ? "まもなく到着 / 停車中"
+              : `あと ${b.stopsAway} 個前（${b.currentStopName} 通過）`;
+
+            html += `<div style="background:${isTarget ? "#fff8e6" : "#f8f6eb"};border:1px solid ${isTarget ? "#f0c36d" : "#e6dfc3"};border-radius:8px;padding:8px 10px;margin-top:6px;">`;
+            html += `<div style="font-weight:800;font-size:14px;">${b.routeTitle}${badge}</div>`;
+            html += `<div style="font-size:12px;color:#555;margin-top:2px;">${dist}</div>`;
+            html += `</div>`;
+          }
+        }
+        html += `</div>`;
+      }
+      return html;
+    }
+
+    // バス停名指定検索
+    function swapStops() {
+      const f = document.getElementById("fromStopInput");
+      const t = document.getElementById("toStopInput");
+      const tmp = f.value;
+      f.value = t.value;
+      t.value = tmp;
+    }
+
+    async function searchManualStops() {
+      const from = toHalfWidth(document.getElementById("fromStopInput").value);
+      const to = toHalfWidth(document.getElementById("toStopInput").value);
+      const resultArea = document.getElementById("searchResultArea");
+
+      if (!from || !to) {
+        resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">乗るバス停と降りるバス停の両方を入力してください。</div>`;
+        return;
+      }
+
+      resultArea.innerHTML = `<div class="card" style="font-size:13px;">「${from} → ${to}」を検索中...</div>`;
       try {
         const params = new URLSearchParams({ action: "search", from, to });
         const res = await fetch(`${GAS_URL}?${params}`);
         const data = await res.json();
-
-        if (data.error) {
-          area.innerHTML = `<div class="pole-section"><div class="empty">${data.error}</div></div>`;
-          return;
-        }
-
-        if (!data.poles || !data.poles.length) {
-          area.innerHTML = `<div class="pole-section"><div class="empty">「${from}」から「${to}」へ直通する系統が見つかりませんでした。</div></div>`;
-          return;
-        }
-
-        area.innerHTML = "";
-        data.poles.forEach(p => {
-          const section = document.createElement("div");
-          section.className = "pole-section";
-          section.innerHTML = `
-            <div class="pole-title">${p.poleNum}番のりば</div>
-            <div class="route-tags">対象系統: ${p.routes.join(" / ")}</div>
-          `;
-
-          if (!p.buses.length) {
-            section.innerHTML += `<div class="empty">現在、6個前以内に接近中のバスはありません</div>`;
-          } else {
-            p.buses.forEach(b => {
-              const distText = b.stopsAway === 0
-                ? "まもなく到着 / 停車中"
-                : `あと ${b.stopsAway} 個前（${b.currentStopName} 通過）`;
-              section.innerHTML += `
-                <div class="bus-card">
-                  <div class="bus-info">
-                    <div class="route-name">${b.routeTitle}</div>
-                    <div class="status-text">${distText}</div>
-                  </div>
-                </div>
-              `;
-            });
-          }
-          area.appendChild(section);
-        });
+        resultArea.innerHTML = `
+          <div class="card">
+            <div style="font-weight:800;font-size:15px;margin-bottom:4px;">${from} → ${to}</div>
+            ${renderSearchPolesHtml(data, "")}
+          </div>
+        `;
       } catch (e) {
-        area.innerHTML = `<div class="pole-section"><div class="empty">検索に失敗しました。</div></div>`;
+        resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">通信に失敗しました。</div>`;
       }
     }
 
-    function swapStops() {
-      const fromEl = document.getElementById("fromStop");
-      const toEl = document.getElementById("toStop");
-      const tmp = fromEl.value;
-      fromEl.value = toEl.value;
-      toEl.value = tmp;
-    }
-
-    function saveSearchHistory(from, to) {
-      let list = JSON.parse(localStorage.getItem("bus_search_history") || "[]");
-      list = list.filter(item => !(item.from === from && item.to === to));
-      list.unshift({ from, to });
-      if (list.length > 6) list = list.slice(0, 6);
-      localStorage.setItem("bus_search_history", JSON.stringify(list));
-      renderSearchHistory();
-    }
-
-    function renderSearchHistory() {
-      const area = document.getElementById("historyArea");
-      const list = JSON.parse(localStorage.getItem("bus_search_history") || "[]");
-      if (!list.length) {
-        area.innerHTML = "";
+    // 現在地からスポット検索
+    function searchBySpot() {
+      const dest = document.getElementById("spotDestInput").value.trim();
+      const resultArea = document.getElementById("searchResultArea");
+      if (!dest) {
+        resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">行き先の施設名・スポット名を入力してください。</div>`;
         return;
       }
-      const chips = list.map((item, idx) =>
-        `<button class="history-chip" onclick="applyHistory(${idx})">${item.from} → ${item.to}</button>`
-      ).join("");
-      area.innerHTML = `
-        <div class="history-wrap">
-          <div class="history-head">
-            <span>最近の検索</span>
-            <button class="history-clear" onclick="clearSearchHistory()">履歴を消す</button>
-          </div>
-          <div class="history-list">${chips}</div>
-        </div>
-      `;
+      if (!navigator.geolocation) {
+        resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">このブラウザでは位置情報が利用できません。</div>`;
+        return;
+      }
+
+      resultArea.innerHTML = `<div class="card" style="font-size:13px;">現在地を取得して「${dest}」へのルートを検索中...</div>`;
+      navigator.geolocation.getCurrentPosition(async pos => {
+        try {
+          const params = new URLSearchParams({
+            action: "spotSearch",
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            dest
+          });
+          const res = await fetch(`${GAS_URL}?${params}`);
+          const data = await res.json();
+          if (data.error) {
+            resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">${data.error}</div>`;
+            return;
+          }
+          if (!data.routes || !data.routes.length) {
+            resultArea.innerHTML = `<div class="card" style="color:#666;font-size:13px;">「${dest}」への市営バスルートが見つかりませんでした。</div>`;
+            return;
+          }
+
+          let html = `<div class="card"><div style="font-weight:800;font-size:15px;margin-bottom:8px;">📍 現在地 → ${data.destName}（${data.mode === "direct" ? "直通" : "乗換1回"}）</div>`;
+          data.routes.forEach(r => {
+            if (r.type === "direct") {
+              const busText = (r.buses && r.buses.length)
+                ? r.buses.map(b => b.stopsAway === 0 ? "まもなく到着" : `あと${b.stopsAway}個前(${b.currentStopName})`).join(" / ")
+                : "接近情報なし";
+              html += `
+                <div style="background:#f8f6eb;border:1px solid #e6dfc3;border-radius:10px;padding:10px;margin-top:8px;">
+                  <div style="font-weight:800;font-size:14px;color:#0f5298;">${r.routeTitle}</div>
+                  <div style="font-size:12px;margin-top:3px;">乗車: <b>${r.fromStop}</b>（${r.poleNum}のりば・徒歩${r.walkFromM}m）</div>
+                  <div style="font-size:12px;">降車: <b>${r.toStop}</b>（${r.stopsCount}区間・徒歩${r.walkToM}m）</div>
+                  <div style="font-size:12px;color:#d97706;font-weight:700;margin-top:4px;">🚌 ${busText}</div>
+                </div>
+              `;
+            } else {
+              html += `
+                <div style="background:#f8f6eb;border:1px solid #e6dfc3;border-radius:10px;padding:10px;margin-top:8px;">
+                  <div style="font-weight:800;font-size:13px;color:#0f5298;">① ${r.leg1Route} → ② ${r.leg2Route}</div>
+                  <div style="font-size:12px;margin-top:3px;">乗車: <b>${r.fromStop}</b>（${r.poleNum}のりば・徒歩${r.walkFromM}m）</div>
+                  <div style="font-size:12px;">乗換: <b>${r.transferStop}</b></div>
+                  <div style="font-size:12px;">降車: <b>${r.toStop}</b>（徒歩${r.walkToM}m）</div>
+                </div>
+              `;
+            }
+          });
+          html += `</div>`;
+          resultArea.innerHTML = html;
+        } catch (e) {
+          resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">検索通信に失敗しました。</div>`;
+        }
+      }, () => {
+        resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">位置情報の取得が許可されませんでした。</div>`;
+      }, { timeout: 10000 });
     }
 
-    function applyHistory(idx) {
-      const list = JSON.parse(localStorage.getItem("bus_search_history") || "[]");
-      if (!list[idx]) return;
-      document.getElementById("fromStop").value = list[idx].from;
-      document.getElementById("toStop").value = list[idx].to;
-      searchFreeBus();
-    }
-
-    function clearSearchHistory() {
-      localStorage.removeItem("bus_search_history");
-      renderSearchHistory();
-    }
-
-    // 時刻に合わせて初期方向を決定（4:00〜14:59は行き、15:00以降は帰り）
-    const hour = new Date().getHours();
-    const initialDir = (hour >= 4 && hour < 15) ? "toSakuragi" : "toChoboku";
-
-    renderSearchHistory();
-    switchDir(initialDir);
-    let refreshTimer = null;
-
+    // ==========================================
+    // 省エネ自動更新（画面非表示時は停止）
+    // ==========================================
     function startAutoRefresh() {
       if (refreshTimer) return;
       refreshTimer = setInterval(() => {
@@ -770,143 +1024,9 @@
       }
     });
 
+    // 初期化
+    switchDir(currentDir);
     startAutoRefresh();
-
-    // バス停名の余計な記号・カッコ・時刻を除去してODPT向けに整形
-    function cleanStopName(raw) {
-      return raw
-        .replace(/^[\s■●○◆□・\[\(【]*(発|着|乗換|乗車|降車)?[\s\]\)】:\：]*/, "")
-        .replace(/^\d{1,2}:\d{2}\s*(発|着)?\s*/, "")
-        .replace(/[\(（〔\[【][^\)）〕\]】]*[\)）〕\]】]/g, "")
-        .replace(/\s*(発|着|のりば.*)$/, "")
-        .trim();
-    }
-
-    // Yahoo!乗換案内・ジョルダン乗換案内のテキストから横浜市営バス区間を抽出
-    function extractYokohamaBusSegments(text) {
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const segments = [];
-      let lastStop = "";
-      let inYokohamaBus = false;
-      let routeNote = "";
-
-      for (const line of lines) {
-        // 矢印や移動手段の行
-        if (/^[↓｜|]/.test(line) || /バス|線|徒歩/.test(line)) {
-          if (/横浜市営バス|横浜市交通局|市営バス/.test(line)) {
-            inYokohamaBus = true;
-            routeNote = line.replace(/^[↓｜|\s]+/, "");
-          } else if (/JR|東急|京急|相鉄|みなとみらい|ブルーライン|グリーンライン|神奈中|京急バス|徒歩/.test(line)) {
-            inYokohamaBus = false;
-          }
-          continue;
-        }
-
-        // 駅・バス停っぽい行（■ / ● / ○ / [発] / [着] / [乗換] など）
-        const isStopLine = /^[■●○◆□]|^\[(発|着|乗換)\]|^(発|着)[\s:：]/.test(line);
-        if (!isStopLine) continue;
-
-        const stopName = cleanStopName(line);
-        if (!stopName) continue;
-
-        if (inYokohamaBus && lastStop && stopName !== lastStop) {
-          segments.push({ from: lastStop, to: stopName, routeNote });
-          inYokohamaBus = false;
-          routeNote = "";
-        }
-        lastStop = stopName;
-      }
-
-      return segments;
-    }
-
-    // 共有テキストを解析して各バス停ののりば・接近情報を取得
-    async function parseAndSearchSharedText() {
-      const text = document.getElementById("shareText").value.trim();
-      const area = document.getElementById("searchResult");
-
-      if (!text) {
-        area.innerHTML = `<div class="pole-section"><div class="empty">共有テキストを貼り付けてください。</div></div>`;
-        return;
-      }
-
-      const segments = extractYokohamaBusSegments(text);
-      if (!segments.length) {
-        area.innerHTML = `<div class="pole-section"><div class="empty">テキストから横浜市営バスの乗車区間を見つけられませんでした。</div></div>`;
-        return;
-      }
-
-      area.innerHTML = `<div class="pole-section"><div class="empty">市営バス区間（${segments.length}件）の接近情報を取得中...</div></div>`;
-
-      const results = await Promise.all(segments.map(async seg => {
-        try {
-          const params = new URLSearchParams({ action: "search", from: seg.from, to: seg.to });
-          const res = await fetch(`${GAS_URL}?${params}`);
-          const data = await res.json();
-          return { seg, data };
-        } catch (e) {
-          return { seg, data: { error: "取得に失敗しました。" } };
-        }
-      }));
-
-      area.innerHTML = "";
-      results.forEach(({ seg, data }, idx) => {
-        const section = document.createElement("div");
-        section.className = "pole-section";
-        let html = `
-          <div class="segment-head">区間${idx + 1}：${seg.from} → ${seg.to}</div>
-          <div class="walk-note" style="margin-bottom:8px;">${seg.routeNote}</div>
-        `;
-
-        if (data.error) {
-          html += `<div class="empty">${data.error}</div>`;
-        } else if (!data.poles || !data.poles.length) {
-          html += `<div class="empty">直通する横浜市営バスの系統が見つかりませんでした。</div>`;
-        } else {
-          data.poles.forEach(p => {
-            html += `<div class="pole-title">${p.poleNum}番のりば</div>`;
-            html += `<div class="route-tags">対象系統: ${p.routes.join(" / ")}</div>`;
-            if (!p.buses.length) {
-              html += `<div class="empty">現在、6個前以内に接近中のバスはありません</div>`;
-            } else {
-              p.buses.forEach(b => {
-                const distText = b.stopsAway === 0
-                  ? "まもなく到着 / 停車中"
-                  : `あと ${b.stopsAway} 個前（${b.currentStopName} 通過）`;
-                html += `
-                  <div class="bus-card">
-                    <div class="bus-info">
-                      <div class="route-name">${b.routeTitle}</div>
-                      <div class="status-text">${distText}</div>
-                    </div>
-                  </div>
-                `;
-              });
-            }
-          });
-        }
-
-        section.innerHTML = html;
-        area.appendChild(section);
-      });
-    }
-
-    // Androidの共有メニューから渡されたテキストを自動読み込み
-    (function handleIncomingShare() {
-      const params = new URLSearchParams(window.location.search);
-      const shared = [params.get("title"), params.get("text")].filter(Boolean).join("\n").trim();
-      if (shared) {
-        switchTab("search");
-        document.getElementById("shareText").value = shared;
-        parseAndSearchSharedText();
-        // URLのクエリを掃除して再読み込み時の誤作動を防ぐ
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-    })();
-    
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js");
-    }
   </script>
 </body>
 </html>
