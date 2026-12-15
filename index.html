@@ -132,7 +132,7 @@
       background: #1e293b;
       border-radius: 999px;
       padding: 4px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     }
 
@@ -151,6 +151,30 @@
     .dir-btn.active {
       background: #334155;
       color: var(--accent-amber);
+    }
+
+    /* 時刻表ポップアップ起動ボタン */
+    .timetable-open-btn {
+      width: 100%;
+      background: #fff;
+      color: var(--bus-blue);
+      border: 1.5px solid rgba(15, 82, 152, 0.25);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(0, 40, 80, 0.08);
+    }
+
+    .timetable-open-btn:active {
+      background: #eef6ff;
+      transform: scale(0.99);
     }
 
     /* カード共通 */
@@ -232,7 +256,6 @@
       50% { opacity: 0.25; }
     }
 
-    /* 降車ボタン風の「降りた」ボタン */
     .clear-ride-btn {
       background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
       color: #fff;
@@ -250,7 +273,6 @@
       transform: scale(0.95);
     }
 
-    /* 方向幕メイン（系統枠 ＋ 行き先） */
     .led-main-row {
       display: flex;
       align-items: center;
@@ -292,7 +314,6 @@
       margin-top: 2px;
     }
 
-    /* 下段LEDパネル（到着予定 ＋ 現在地） */
     .riding-eta {
       background: rgba(0, 0, 0, 0.55);
       border: 1px solid rgba(255, 173, 31, 0.35);
@@ -509,6 +530,325 @@
     .swap-btn:active {
       background: #bfdbfe;
     }
+
+    /* ==========================================
+       時刻表ポップアップモーダル
+    ========================================== */
+    .tt-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .tt-backdrop.open {
+      display: flex;
+    }
+
+    .tt-modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 86vh;
+      background: #fff;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .tt-header {
+      background: var(--bus-blue);
+      color: #fff;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tt-title {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .tt-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tt-icon-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      width: 30px;
+      height: 30px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tt-controls {
+      padding: 10px 14px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .tt-cal-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .tt-cal-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tt-cal-btn.active {
+      background: var(--bus-blue);
+      color: #fff;
+      border-color: var(--bus-blue);
+    }
+
+    .tt-cal-btn.cal-sat.active {
+      background: #0284c7;
+      border-color: #0284c7;
+    }
+
+    .tt-cal-btn.cal-hol.active {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    .tt-pole-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .tt-pole-chip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tt-pole-chip.active {
+      background: #1e293b;
+      color: #fff;
+      border-color: #1e293b;
+    }
+
+    .tt-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tt-next-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 10px 11px;
+      margin-bottom: 12px;
+    }
+
+    .tt-next-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--bus-blue);
+      margin-bottom: 7px;
+    }
+
+    .tt-next-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      background: #fff;
+      border-radius: 8px;
+      margin-bottom: 5px;
+      border: 1px solid #dbeafe;
+    }
+
+    .tt-next-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .tt-next-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tt-next-time {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-next-arr {
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .tt-next-remain {
+      font-size: 12px;
+      font-weight: 800;
+      color: #d97706;
+      white-space: nowrap;
+    }
+
+    /* 系統カラーバッジ */
+    .rt-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #fff;
+      background: #475569;
+    }
+    .rt-26 { background: #0f5298; }
+    .rt-8 { background: #15803d; }
+    .rt-58 { background: #c2410c; }
+
+    /* 時間帯テーブル */
+    .tt-hour-row {
+      display: flex;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 7px 0;
+      align-items: flex-start;
+    }
+
+    .tt-hour-row.current-hour {
+      background: #fefce8;
+      border-radius: 8px;
+      padding-left: 4px;
+      padding-right: 4px;
+    }
+
+    .tt-hour-label {
+      width: 34px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #334155;
+      text-align: center;
+      padding-top: 3px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-mins-wrap {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tt-min-chip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 7px;
+      padding: 3px 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-min-chip.past {
+      opacity: 0.38;
+    }
+
+    .tt-min-chip.selected {
+      outline: 2px solid var(--bus-blue);
+      background: #eff6ff;
+    }
+
+    .tt-min-num {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .tt-min-rt {
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: #475569;
+    }
+    .tt-min-rt.rt-26 { background: #0f5298; }
+    .tt-min-rt.rt-8 { background: #15803d; }
+    .tt-min-rt.rt-58 { background: #c2410c; }
+
+    .tt-detail-bar {
+      padding: 8px 14px;
+      background: #0f172a;
+      color: #ffbe3b;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .tt-detail-bar.show {
+      display: block;
+    }
+
+    .tt-footer {
+      padding: 9px 14px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .tt-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tt-ext-link {
+      color: var(--bus-blue);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -536,6 +876,11 @@
         <button id="dirToChobokuBtn" class="dir-btn active" onclick="switchDir('toChoboku')">桜木町 → 貯木場</button>
         <button id="dirToSakuragiBtn" class="dir-btn" onclick="switchDir('toSakuragi')">貯木場 → 桜木町</button>
       </div>
+
+      <!-- 時刻表ポップアップボタン -->
+      <button id="openTimetableBtn" class="timetable-open-btn" onclick="openTimetableModal()">
+        🕒 桜木町 → 貯木場 の時刻表を見る
+      </button>
 
       <!-- 乗車中ステータス -->
       <div id="ridingContainer"></div>
@@ -598,11 +943,66 @@
     </div>
   </div>
 
+  <!-- 時刻表ポップアップモーダル -->
+  <div id="ttBackdrop" class="tt-backdrop" onclick="onTtBackdropClick(event)">
+    <div class="tt-modal">
+      <div class="tt-header">
+        <div id="ttModalTitle" class="tt-title">🕒 時刻表</div>
+        <div class="tt-header-actions">
+          <button class="tt-icon-btn" onclick="reloadTimetable()" title="再取得">↻</button>
+          <button class="tt-icon-btn" onclick="closeTimetableModal()" title="閉じる">×</button>
+        </div>
+      </div>
+
+      <div class="tt-controls">
+        <div class="tt-cal-tabs">
+          <button id="ttCalWeekday" class="tt-cal-btn" onclick="selectTtCal('weekday')">平日</button>
+          <button id="ttCalSaturday" class="tt-cal-btn cal-sat" onclick="selectTtCal('saturday')">土曜</button>
+          <button id="ttCalHoliday" class="tt-cal-btn cal-hol" onclick="selectTtCal('holiday')">日祝</button>
+        </div>
+        <div id="ttPoleChips" class="tt-pole-chips"></div>
+      </div>
+
+      <div id="ttBody" class="tt-body">
+        <div class="empty-text">時刻表を読み込み中...</div>
+      </div>
+
+      <div id="ttDetailBar" class="tt-detail-bar"></div>
+
+      <div class="tt-footer">
+        <div class="tt-legend">
+          <span class="rt-badge rt-26">26</span>
+          <span class="rt-badge rt-8">8</span>
+          <span class="rt-badge rt-58">58</span>
+          <span>タップで着時刻</span>
+        </div>
+        <a
+          class="tt-ext-link"
+          href="https://navi.hamabus.city.yokohama.lg.jp/koutuu/smart/diagram/DiagramTop"
+          target="_blank"
+          rel="noopener"
+        >公式はまバスナビ ↗</a>
+      </div>
+    </div>
+  </div>
+
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyoz5Iq7LCqFlvjjAeuOvqEwFvMUjrXcZWM5LhVzmaefX90O8HwDs-ryi88zeIIJvd0/exec";
 
     let currentDir = localStorage.getItem("norinori_dir") || "toChoboku";
     let refreshTimer = null;
+
+    // 時刻表ポップアップ用ステート
+    const timetableCache = {};
+    let ttActiveCal = getDefaultCalType();
+    let ttActivePole = "all";
+
+    function getDefaultCalType() {
+      const day = new Date().getDay();
+      if (day === 0) return "holiday";
+      if (day === 6) return "saturday";
+      return "weekday";
+    }
 
     // メインタブ切り替え
     function switchMainTab(tab) {
@@ -626,6 +1026,12 @@
       localStorage.setItem("norinori_dir", dir);
       document.getElementById("dirToChobokuBtn").classList.toggle("active", dir === "toChoboku");
       document.getElementById("dirToSakuragiBtn").classList.toggle("active", dir === "toSakuragi");
+
+      const ttBtn = document.getElementById("openTimetableBtn");
+      ttBtn.textContent = dir === "toChoboku"
+        ? "🕒 桜木町 → 貯木場 の時刻表を見る"
+        : "🕒 貯木場 → 桜木町 の時刻表を見る";
+
       renderManualButtons();
       loadData();
     }
@@ -846,6 +1252,215 @@
       if (!confirm("降車して乗車中表示を解除しますか？")) return;
       await fetch(`${GAS_URL}?action=clear`);
       loadData();
+    }
+
+    // ==========================================
+    // 時刻表ポップアップモーダル処理
+    // ==========================================
+    function routeColorClass(routeNum) {
+      if (routeNum === "26") return "rt-26";
+      if (routeNum === "8") return "rt-8";
+      if (routeNum === "58") return "rt-58";
+      return "";
+    }
+
+    function timeStrToMin(t) {
+      const p = String(t || "").split(":");
+      if (p.length < 2) return 9999;
+      return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+    }
+
+    function openTimetableModal() {
+      ttActiveCal = getDefaultCalType();
+      ttActivePole = "all";
+      const titleText = currentDir === "toChoboku"
+        ? "🕒 桜木町駅前 → 貯木場前"
+        : "🕒 貯木場前 → 桜木町駅前";
+      document.getElementById("ttModalTitle").textContent = titleText;
+      document.getElementById("ttDetailBar").classList.remove("show");
+      document.getElementById("ttBackdrop").classList.add("open");
+      document.body.style.overflow = "hidden";
+      updateTtCalButtons();
+      fetchAndRenderTimetable(false);
+    }
+
+    function closeTimetableModal() {
+      document.getElementById("ttBackdrop").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function onTtBackdropClick(e) {
+      if (e.target && e.target.id === "ttBackdrop") {
+        closeTimetableModal();
+      }
+    }
+
+    function reloadTimetable() {
+      delete timetableCache[currentDir];
+      fetchAndRenderTimetable(true);
+    }
+
+    function selectTtCal(cal) {
+      ttActiveCal = cal;
+      document.getElementById("ttDetailBar").classList.remove("show");
+      updateTtCalButtons();
+      renderTimetableBody();
+    }
+
+    function selectTtPole(pole) {
+      ttActivePole = pole;
+      document.getElementById("ttDetailBar").classList.remove("show");
+      renderTtPoleChips();
+      renderTimetableBody();
+    }
+
+    function updateTtCalButtons() {
+      document.getElementById("ttCalWeekday").classList.toggle("active", ttActiveCal === "weekday");
+      document.getElementById("ttCalSaturday").classList.toggle("active", ttActiveCal === "saturday");
+      document.getElementById("ttCalHoliday").classList.toggle("active", ttActiveCal === "holiday");
+    }
+
+    function renderTtPoleChips() {
+      const data = timetableCache[currentDir];
+      const wrap = document.getElementById("ttPoleChips");
+      if (!data || !data.poles || data.poles.length <= 1) {
+        wrap.innerHTML = "";
+        return;
+      }
+      const chips = [{ val: "all", label: "すべてのりば" }].concat(
+        data.poles.map(p => ({
+          val: p,
+          label: /^\d+$/.test(p) ? `${p}番のりば` : p
+        }))
+      );
+      wrap.innerHTML = chips.map(c => `
+        <button class="tt-pole-chip ${ttActivePole === c.val ? "active" : ""}" onclick="selectTtPole('${c.val}')">
+          ${c.label}
+        </button>
+      `).join("");
+    }
+
+    async function fetchAndRenderTimetable(forceRefresh) {
+      const bodyEl = document.getElementById("ttBody");
+      if (!forceRefresh && timetableCache[currentDir]) {
+        renderTtPoleChips();
+        renderTimetableBody();
+        return;
+      }
+
+      bodyEl.innerHTML = `<div class="empty-text" style="padding:16px 4px;">時刻表データを取得中...（初回は数秒かかります）</div>`;
+      try {
+        const params = new URLSearchParams({
+          action: "timetable",
+          dir: currentDir,
+          force: forceRefresh ? "1" : "0"
+        });
+        const res = await fetch(`${GAS_URL}?${params}`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        timetableCache[currentDir] = data;
+        renderTtPoleChips();
+        renderTimetableBody();
+      } catch (err) {
+        bodyEl.innerHTML = `<div style="color:#d9534f;font-size:13px;padding:8px 0;">時刻表の取得に失敗しました: ${err.message}</div>`;
+      }
+    }
+
+    function showTtDetail(btnEl, dep, arr, routeNum, poleNum) {
+      document.querySelectorAll(".tt-min-chip.selected").forEach(el => el.classList.remove("selected"));
+      if (btnEl) btnEl.classList.add("selected");
+
+      const poleLabel = /^\d+$/.test(poleNum) ? `${poleNum}番のりば` : poleNum;
+      const arrLabel = arr ? ` → 到着予定 ${arr}` : "";
+      const bar = document.getElementById("ttDetailBar");
+      bar.textContent = `🚌 ${routeNum}系統（${poleLabel}） ${dep}発${arrLabel}`;
+      bar.classList.add("show");
+    }
+
+    function renderTimetableBody() {
+      const bodyEl = document.getElementById("ttBody");
+      const data = timetableCache[currentDir];
+      if (!data || !data.calendars) return;
+
+      const rawList = data.calendars[ttActiveCal] || [];
+      const list = ttActivePole === "all"
+        ? rawList
+        : rawList.filter(item => item.poleNum === ttActivePole);
+
+      if (!list.length) {
+        bodyEl.innerHTML = `
+          <div class="empty-text" style="padding:12px 0;">
+            該当する時刻表データが見つかりませんでした。右下の「公式はまバスナビ」から確認してください。
+          </div>
+        `;
+        return;
+      }
+
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const nowHour = now.getHours();
+      const isTodayCal = ttActiveCal === getDefaultCalType();
+
+      // 次の発車（最大4本）
+      const upcoming = list.filter(item => timeStrToMin(item.dep) >= nowMin).slice(0, 4);
+      let html = "";
+
+      if (upcoming.length) {
+        html += `<div class="tt-next-box">`;
+        html += `<div class="tt-next-title">🚌 次の発車（現在時刻以降）</div>`;
+        upcoming.forEach(item => {
+          const diff = timeStrToMin(item.dep) - nowMin;
+          const remainText = diff === 0 ? "まもなく発車" : `あと ${diff} 分`;
+          const poleLabel = /^\d+$/.test(item.poleNum) ? `${item.poleNum}番` : "";
+          const rtCls = routeColorClass(item.routeNum);
+          html += `
+            <div class="tt-next-row">
+              <div class="tt-next-left">
+                <span class="tt-next-time">${item.dep}</span>
+                <span class="rt-badge ${rtCls}">${item.routeNum}系統</span>
+                <span class="tt-next-arr">${poleLabel ? poleLabel + " / " : ""}${item.arr ? item.arr + "着" : ""}</span>
+              </div>
+              <span class="tt-next-remain">${remainText}</span>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      } else {
+        html += `<div class="tt-next-box"><div class="tt-next-title">本日の運行は終了しました</div></div>`;
+      }
+
+      // 時間帯ごとにグループ化
+      const byHour = {};
+      list.forEach(item => {
+        const h = parseInt(item.dep.split(":")[0], 10);
+        if (!byHour[h]) byHour[h] = [];
+        byHour[h].push(item);
+      });
+
+      const hours = Object.keys(byHour).map(Number).sort((a, b) => a - b);
+      hours.forEach(h => {
+        const isCurrentHour = isTodayCal && h === nowHour;
+        html += `<div class="tt-hour-row ${isCurrentHour ? "current-hour" : ""}">`;
+        html += `<div class="tt-hour-label">${h}</div>`;
+        html += `<div class="tt-mins-wrap">`;
+        byHour[h].forEach(item => {
+          const minPart = item.dep.split(":")[1] || "00";
+          const isPast = isTodayCal && timeStrToMin(item.dep) < nowMin;
+          const rtCls = routeColorClass(item.routeNum);
+          html += `
+            <button
+              class="tt-min-chip ${isPast ? "past" : ""}"
+              onclick="showTtDetail(this, '${item.dep}', '${item.arr}', '${item.routeNum}', '${item.poleNum}')"
+            >
+              <span class="tt-min-num">${minPart}</span>
+              <span class="tt-min-rt ${rtCls}">${item.routeNum}</span>
+            </button>
+          `;
+        });
+        html += `</div></div>`;
+      });
+
+      bodyEl.innerHTML = html;
     }
 
     // ==========================================
