@@ -981,15 +981,6 @@
         <button class="primary-btn" onclick="searchManualStops()">のりばと接近情報を検索</button>
       </div>
 
-      <!-- 現在地からスポット検索 -->
-      <div class="card">
-        <div class="section-title">📍 現在地から行き先検索</div>
-        <div style="display: flex; gap: 8px;">
-          <input id="spotDestInput" type="text" class="text-input" placeholder="施設名・スポット（例: 中華街）" />
-          <button class="primary-btn" style="width: auto; padding: 10px 16px; white-space: nowrap;" onclick="searchBySpot()">検索</button>
-        </div>
-      </div>
-
       <!-- 検索結果エリア -->
       <div id="searchResultArea"></div>
     </div>
@@ -1491,7 +1482,6 @@
       const nowHour = now.getHours();
       const isTodayCal = ttActiveCal === getDefaultCalType();
 
-      // 次の発車（最大4本）
       const indexedList = list.map((item, idx) => ({ item, idx }));
       const upcoming = indexedList.filter(x => timeStrToMin(x.item.dep) >= nowMin).slice(0, 4);
       let html = "";
@@ -1525,7 +1515,6 @@
         html += `<div class="tt-next-box"><div class="tt-next-title">本日の運行は終了しました</div></div>`;
       }
 
-      // 時間帯ごとにグループ化
       const byHour = {};
       indexedList.forEach(({ item, idx }) => {
         const h = parseInt(item.dep.split(":")[0], 10);
@@ -1737,74 +1726,6 @@
       } catch (e) {
         resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">通信に失敗しました。</div>`;
       }
-    }
-
-    // 現在地からスポット検索
-    function searchBySpot() {
-      const dest = document.getElementById("spotDestInput").value.trim();
-      const resultArea = document.getElementById("searchResultArea");
-      if (!dest) {
-        resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">行き先の施設名・スポット名を入力してください。</div>`;
-        return;
-      }
-      if (!navigator.geolocation) {
-        resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">このブラウザでは位置情報が利用できません。</div>`;
-        return;
-      }
-
-      resultArea.innerHTML = `<div class="card" style="font-size:13px;">現在地を取得して「${dest}」へのルートを検索中...</div>`;
-      navigator.geolocation.getCurrentPosition(async pos => {
-        try {
-          const params = new URLSearchParams({
-            action: "spotSearch",
-            lat: pos.coords.latitude,
-            lon: pos.coords.longitude,
-            dest
-          });
-          const res = await fetch(`${GAS_URL}?${params}`);
-          const data = await res.json();
-          if (data.error) {
-            resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">${data.error}</div>`;
-            return;
-          }
-          if (!data.routes || !data.routes.length) {
-            resultArea.innerHTML = `<div class="card" style="color:#666;font-size:13px;">「${dest}」への市営バスルートが見つかりませんでした。</div>`;
-            return;
-          }
-
-          let html = `<div class="card"><div style="font-weight:800;font-size:15px;margin-bottom:8px;">📍 現在地 → ${data.destName}（${data.mode === "direct" ? "直通" : "乗換1回"}）</div>`;
-          data.routes.forEach(r => {
-            if (r.type === "direct") {
-              const busText = (r.buses && r.buses.length)
-                ? r.buses.map(b => b.stopsAway === 0 ? "まもなく到着" : `あと${b.stopsAway}個前(${b.currentStopName})`).join(" / ")
-                : "接近情報なし";
-              html += `
-                <div style="background:#f8f6eb;border:1px solid #e6dfc3;border-radius:10px;padding:10px;margin-top:8px;">
-                  <div style="font-weight:800;font-size:14px;color:#0f5298;">${r.routeTitle}</div>
-                  <div style="font-size:12px;margin-top:3px;">乗車: <b>${r.fromStop}</b>（${r.poleNum}のりば・徒歩${r.walkFromM}m）</div>
-                  <div style="font-size:12px;">降車: <b>${r.toStop}</b>（${r.stopsCount}区間・徒歩${r.walkToM}m）</div>
-                  <div style="font-size:12px;color:#d97706;font-weight:700;margin-top:4px;">🚌 ${busText}</div>
-                </div>
-              `;
-            } else {
-              html += `
-                <div style="background:#f8f6eb;border:1px solid #e6dfc3;border-radius:10px;padding:10px;margin-top:8px;">
-                  <div style="font-weight:800;font-size:13px;color:#0f5298;">① ${r.leg1Route} → ② ${r.leg2Route}</div>
-                  <div style="font-size:12px;margin-top:3px;">乗車: <b>${r.fromStop}</b>（${r.poleNum}のりば・徒歩${r.walkFromM}m）</div>
-                  <div style="font-size:12px;">乗換: <b>${r.transferStop}</b></div>
-                  <div style="font-size:12px;">降車: <b>${r.toStop}</b>（徒歩${r.walkToM}m）</div>
-                </div>
-              `;
-            }
-          });
-          html += `</div>`;
-          resultArea.innerHTML = html;
-        } catch (e) {
-          resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">検索通信に失敗しました。</div>`;
-        }
-      }, () => {
-        resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">位置情報の取得が許可されませんでした。</div>`;
-      }, { timeout: 10000 });
     }
 
     // ==========================================
