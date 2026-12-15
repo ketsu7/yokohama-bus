@@ -386,6 +386,12 @@
       color: var(--bus-blue);
       margin-bottom: 6px;
     }
+    .schedule-text {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--bus-blue);
+      margin-top: 3px;
+    }
   </style>
 </head>
 <body>
@@ -560,12 +566,18 @@
               ? "まもなく到着 / 停車中"
               : `あと ${bus.stopsToFrom} 個前（${bus.currentStopName} 通過）`;
 
+            const destLabel = currentDir === "toSakuragi" ? "桜木町" : "貯木場";
+            const schHtml = bus.scheduledDep
+              ? `<div class="schedule-text">🕒 定刻 ${bus.scheduledDep}発 → ${destLabel} ${bus.scheduledArr}着目安</div>`
+              : "";
+
             const card = document.createElement("div");
             card.className = "bus-card";
             card.innerHTML = `
               <div class="bus-info">
                 <div class="route-name">${bus.routeTitle}</div>
                 <div class="status-text">${distText}</div>
+                ${schHtml}
               </div>
               <button class="ride-btn" onclick='setRide(${JSON.stringify(bus)})'>乗った！</button>
             `;
@@ -584,7 +596,8 @@
         busId: bus.busId,
         routeTitle: bus.routeTitle,
         patternId: bus.patternId,
-        poleNum: bus.poleNum
+        poleNum: bus.poleNum,
+        scheduledArr: bus.scheduledArr || ""
       });
       await fetch(`${GAS_URL}?${params}`);
       loadData();
@@ -728,7 +741,36 @@
 
     renderSearchHistory();
     switchDir(initialDir);
-    setInterval(loadData, 30000);
+    let refreshTimer = null;
+
+    function startAutoRefresh() {
+      if (refreshTimer) return;
+      refreshTimer = setInterval(() => {
+        const isHomeVisible = document.getElementById("viewHome").style.display !== "none";
+        if (!document.hidden && isHomeVisible) {
+          loadData();
+        }
+      }, 30000);
+    }
+
+    function stopAutoRefresh() {
+      if (refreshTimer) {
+        clearInterval(refreshTimer);
+        refreshTimer = null;
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopAutoRefresh();
+      } else {
+        const isHomeVisible = document.getElementById("viewHome").style.display !== "none";
+        if (isHomeVisible) loadData();
+        startAutoRefresh();
+      }
+    });
+
+    startAutoRefresh();
 
     // バス停名の余計な記号・カッコ・時刻を除去してODPT向けに整形
     function cleanStopName(raw) {
