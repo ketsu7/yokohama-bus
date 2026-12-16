@@ -1,21 +1,255 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="yokohama">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta id="themeColorMeta" name="theme-color" content="#3b9ad9" />
   <title>のりのりバスのり</title>
   <link rel="icon" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <style>
-    :root {
-      --bus-blue: #0f5298;
-      --bus-blue-dark: #0a3b70;
-      --bus-light: #d6ecfa;
-      --cream-bg: #f8f6eb;
-      --cream-border: #e6dfc3;
+    /* ==========================================
+       テーマ変数（通常・横浜市営バス）
+    ========================================== */
+    :root,
+    [data-theme="yokohama"] {
+      --bg-body: linear-gradient(180deg, #3b9ad9 0%, #7bc6f0 48%, #b6e3fa 100%);
+      --primary: #0f5298;
+      --primary-dark: #0a3b70;
+      --primary-shadow: rgba(15, 82, 152, 0.3);
+      --tab-bg: #d6ecfa;
+      --tab-text: #0f5298;
+      --dir-bg: #1e293b;
+      --dir-active-bg: #334155;
+      --dir-text: #94a3b8;
+      --dir-active-text: #f59e0b;
+      --card-bg: #ffffff;
+      --card-border: 1px solid rgba(15, 82, 152, 0.08);
+      --card-shadow: 0 3px 10px rgba(0, 40, 80, 0.08);
+      --bus-card-bg: #f8f6eb;
+      --bus-card-border: #e6dfc3;
       --text-main: #1f2937;
       --text-sub: #555e68;
+      --accent-bar: #0f5298;
+      --accent-link: #0f5298;
       --accent-amber: #f59e0b;
+      --divider: #e2e8f0;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --header-btn-bg: #ffffff;
+      --header-btn-text: #0f5298;
+      --tt-open-bg: #ffffff;
+      --tt-open-text: #0f5298;
+      --tt-open-border: rgba(15, 82, 152, 0.25);
+      --manual-bg: rgba(255, 255, 255, 0.8);
+      --manual-border: rgba(255, 255, 255, 0.92);
+      --manual-btn-border: #2b6cb0;
+      --manual-btn-active: #e6eff8;
+      --sub-btn-bg: #e2e8f0;
+      --sub-btn-text: #475569;
+      --swap-bg: #dbeafe;
+      --swap-text: #0f5298;
+      --updated-color: #1e3a5f;
+      --danger-text: #d9534f;
+      --target-bg: #fff8e6;
+      --target-border: #f0c36d;
+      --heading-font: inherit;
+
+      /* 電光表示バナー */
+      --led-border: #2b3440;
+      --led-accent: #ffad1f;
+      --led-bright: #ffbe3b;
+      --led-glow: rgba(255, 173, 31, 0.8);
+      --led-sub: #fcd34d;
+      --led-live: #4ade80;
+      --led-live-glow: rgba(74, 222, 128, 0.7);
+      --led-divider: rgba(255, 173, 31, 0.28);
+
+      /* 時刻表モーダル */
+      --tt-modal-bg: #ffffff;
+      --tt-header-bg: linear-gradient(135deg, #0f5298 0%, #1766b5 100%);
+      --tt-header-border: 3px solid #f59e0b;
+      --tt-ctrl-bg: #f8fafc;
+      --tt-cal-bg: #ffffff;
+      --tt-cal-text: #475569;
+      --tt-cal-border: #cbd5e1;
+      --tt-chip-active-bg: #1e293b;
+      --tt-chip-active-text: #ffffff;
+      --tt-next-bg: #eff6ff;
+      --tt-next-border: #bfdbfe;
+      --tt-next-row-bg: #ffffff;
+      --tt-next-row-border: #dbeafe;
+      --tt-hour-text: #334155;
+      --tt-current-hour: #fefce8;
+      --tt-min-bg: #ffffff;
+      --tt-min-border: #cbd5e1;
+      --tt-min-num: #0f172a;
+      --tt-detail-bg: #0f172a;
+      --tt-detail-text: #ffbe3b;
+      --tt-detail-btn-bg: #f59e0b;
+      --tt-detail-btn-text: #1e293b;
+    }
+
+    /* ==========================================
+       テーマ変数（BAYSIDE BLUE / ベイサイドブルー）
+    ========================================== */
+    [data-theme="bayside"] {
+      --bg-body: linear-gradient(165deg, #061426 0%, #0b2a4f 52%, #0e3d70 100%);
+      --primary: #0095d9;
+      --primary-dark: #0072a8;
+      --primary-shadow: rgba(0, 149, 217, 0.4);
+      --tab-bg: rgba(14, 46, 84, 0.85);
+      --tab-text: #7dd3fc;
+      --dir-bg: #050f1e;
+      --dir-active-bg: #0d3a68;
+      --dir-text: #64748b;
+      --dir-active-text: #38bdf8;
+      --card-bg: rgba(11, 29, 54, 0.92);
+      --card-border: 1px solid rgba(56, 189, 248, 0.26);
+      --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --bus-card-bg: rgba(255, 255, 255, 0.06);
+      --bus-card-border: rgba(56, 189, 248, 0.24);
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --accent-bar: #38bdf8;
+      --accent-link: #38bdf8;
+      --accent-amber: #38bdf8;
+      --divider: rgba(56, 189, 248, 0.2);
+      --input-bg: #071930;
+      --input-border: rgba(56, 189, 248, 0.35);
+      --header-btn-bg: rgba(14, 46, 84, 0.92);
+      --header-btn-text: #7dd3fc;
+      --tt-open-bg: rgba(11, 29, 54, 0.92);
+      --tt-open-text: #7dd3fc;
+      --tt-open-border: rgba(56, 189, 248, 0.4);
+      --manual-bg: rgba(11, 29, 54, 0.72);
+      --manual-border: rgba(56, 189, 248, 0.24);
+      --manual-btn-border: #38bdf8;
+      --manual-btn-active: rgba(56, 189, 248, 0.2);
+      --sub-btn-bg: #1e3a5f;
+      --sub-btn-text: #cbd5e1;
+      --swap-bg: #133b66;
+      --swap-text: #38bdf8;
+      --updated-color: #bae6fd;
+      --danger-text: #f87171;
+      --target-bg: rgba(245, 158, 11, 0.16);
+      --target-border: rgba(251, 191, 36, 0.55);
+      --heading-font: inherit;
+
+      /* 電光表示バナー（フルカラー白＆シアンLED風） */
+      --led-border: #0284c7;
+      --led-accent: #38bdf8;
+      --led-bright: #e0f2fe;
+      --led-glow: rgba(56, 189, 248, 0.85);
+      --led-sub: #7dd3fc;
+      --led-live: #34d399;
+      --led-live-glow: rgba(52, 211, 153, 0.75);
+      --led-divider: rgba(56, 189, 248, 0.3);
+
+      /* 時刻表モーダル */
+      --tt-modal-bg: #0b1d35;
+      --tt-header-bg: linear-gradient(135deg, #062140 0%, #0077b6 100%);
+      --tt-header-border: 3px solid #38bdf8;
+      --tt-ctrl-bg: #081629;
+      --tt-cal-bg: #102847;
+      --tt-cal-text: #cbd5e1;
+      --tt-cal-border: rgba(56, 189, 248, 0.25);
+      --tt-chip-active-bg: #38bdf8;
+      --tt-chip-active-text: #061426;
+      --tt-next-bg: rgba(0, 149, 217, 0.14);
+      --tt-next-border: rgba(56, 189, 248, 0.32);
+      --tt-next-row-bg: #102847;
+      --tt-next-row-border: rgba(56, 189, 248, 0.22);
+      --tt-hour-text: #7dd3fc;
+      --tt-current-hour: rgba(56, 189, 248, 0.14);
+      --tt-min-bg: #102847;
+      --tt-min-border: rgba(56, 189, 248, 0.28);
+      --tt-min-num: #f8fafc;
+      --tt-detail-bg: #040d1a;
+      --tt-detail-text: #7dd3fc;
+      --tt-detail-btn-bg: #38bdf8;
+      --tt-detail-btn-text: #061426;
+    }
+
+    /* ==========================================
+       テーマ変数（あかいくつ / 赤い靴バス）
+    ========================================== */
+    [data-theme="akaikutsu"] {
+      --bg-body: linear-gradient(180deg, #7c1322 0%, #9b1c2e 45%, #5c0c18 100%);
+      --primary: #8c1627;
+      --primary-dark: #660e1b;
+      --primary-shadow: rgba(102, 14, 27, 0.35);
+      --tab-bg: #f6e7cb;
+      --tab-text: #7c1322;
+      --dir-bg: #3a0b12;
+      --dir-active-bg: #6b1422;
+      --dir-text: #d8b5a0;
+      --dir-active-text: #f3d27a;
+      --card-bg: #fdf8ee;
+      --card-border: 1.5px solid #d9c08c;
+      --card-shadow: 0 3px 10px rgba(45, 5, 10, 0.24);
+      --bus-card-bg: #f5ebd6;
+      --bus-card-border: #d9be89;
+      --text-main: #2c1810;
+      --text-sub: #6b5344;
+      --accent-bar: #b8860b;
+      --accent-link: #8c1627;
+      --accent-amber: #d4a028;
+      --divider: #e3d2b4;
+      --input-bg: #fffdf8;
+      --input-border: #d4bc90;
+      --header-btn-bg: #fdf8ee;
+      --header-btn-text: #7c1322;
+      --tt-open-bg: #fdf8ee;
+      --tt-open-text: #7c1322;
+      --tt-open-border: #c99a2e;
+      --manual-bg: rgba(253, 248, 238, 0.88);
+      --manual-border: #d9c08c;
+      --manual-btn-border: #a67c22;
+      --manual-btn-active: #efe0bf;
+      --sub-btn-bg: #e8dcc4;
+      --sub-btn-text: #593e30;
+      --swap-bg: #f1dfba;
+      --swap-text: #7c1322;
+      --updated-color: #f5deb3;
+      --danger-text: #b91c1c;
+      --target-bg: #fff1cf;
+      --target-border: #c99a2e;
+      --heading-font: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+
+      /* 電光表示バナー（真鍮ゴールド枠×アンバーLED風） */
+      --led-border: #c99a2e;
+      --led-accent: #f5b942;
+      --led-bright: #ffe08a;
+      --led-glow: rgba(245, 185, 66, 0.8);
+      --led-sub: #e6c677;
+      --led-live: #86efac;
+      --led-live-glow: rgba(134, 239, 172, 0.7);
+      --led-divider: rgba(201, 154, 46, 0.35);
+
+      /* 時刻表モーダル */
+      --tt-modal-bg: #fdf8ee;
+      --tt-header-bg: linear-gradient(135deg, #6e0f1d 0%, #9b1c2e 100%);
+      --tt-header-border: 3px solid #d4af37;
+      --tt-ctrl-bg: #f6ecda;
+      --tt-cal-bg: #fffdf8;
+      --tt-cal-text: #5c4033;
+      --tt-cal-border: #d9c08c;
+      --tt-chip-active-bg: #7c1322;
+      --tt-chip-active-text: #fdf8ee;
+      --tt-next-bg: #f5e6cc;
+      --tt-next-border: #d4b476;
+      --tt-next-row-bg: #fffdf8;
+      --tt-next-row-border: #e5d2ab;
+      --tt-hour-text: #7c1322;
+      --tt-current-hour: #faecc8;
+      --tt-min-bg: #fffdf8;
+      --tt-min-border: #d9c08c;
+      --tt-min-num: #2c1810;
+      --tt-detail-bg: #2b1115;
+      --tt-detail-text: #f3d27a;
+      --tt-detail-btn-bg: #d4af37;
+      --tt-detail-btn-text: #2b1115;
     }
 
     * {
@@ -27,7 +261,7 @@
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-      background: linear-gradient(180deg, #4da8e2 0%, #82ccf2 45%, #b6e3fa 100%);
+      background: var(--bg-body);
       min-height: 100vh;
       color: var(--text-main);
     }
@@ -43,25 +277,27 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 14px;
     }
 
     .title-wrap {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
     }
 
     .app-icon {
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
       background: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
       flex-shrink: 0;
     }
 
@@ -72,30 +308,42 @@
     }
 
     .app-title {
-      font-size: 21px;
+      font-family: var(--heading-font);
+      font-size: 18px;
       font-weight: 800;
       color: #fff;
-      text-shadow: 0 1px 3px rgba(0, 45, 90, 0.25);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
       letter-spacing: 0.02em;
+      white-space: nowrap;
     }
 
-    .refresh-btn {
-      background: #fff;
-      color: var(--bus-blue);
-      border: none;
-      border-radius: 999px;
-      padding: 8px 15px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    .header-actions {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
+    .theme-btn,
+    .refresh-btn {
+      background: var(--header-btn-bg);
+      color: var(--header-btn-text);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .theme-btn:active,
     .refresh-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
 
     /* 上部メインタブ */
@@ -113,33 +361,33 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      background: var(--bus-light);
-      color: var(--bus-blue);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+      background: var(--tab-bg);
+      color: var(--tab-text);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
       transition: background 0.15s, color 0.15s;
     }
 
     .main-tab-btn.active {
-      background: var(--bus-blue);
+      background: var(--primary);
       color: #fff;
-      box-shadow: 0 3px 8px rgba(15, 82, 152, 0.3);
+      box-shadow: 0 3px 8px var(--primary-shadow);
     }
 
     /* 方向切り替えスイッチ */
     .dir-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #1e293b;
+      background: var(--dir-bg);
       border-radius: 999px;
       padding: 4px;
       margin-bottom: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     }
 
     .dir-btn {
       border: none;
       background: transparent;
-      color: #94a3b8;
+      color: var(--dir-text);
       font-size: 14px;
       font-weight: 700;
       padding: 9px 6px;
@@ -149,16 +397,16 @@
     }
 
     .dir-btn.active {
-      background: #334155;
-      color: var(--accent-amber);
+      background: var(--dir-active-bg);
+      color: var(--dir-active-text);
     }
 
     /* 時刻表ポップアップ起動ボタン */
     .timetable-open-btn {
       width: 100%;
-      background: #fff;
-      color: var(--bus-blue);
-      border: 1.5px solid rgba(15, 82, 152, 0.25);
+      background: var(--tt-open-bg);
+      color: var(--tt-open-text);
+      border: 1.5px solid var(--tt-open-border);
       border-radius: 12px;
       padding: 10px 14px;
       margin-bottom: 12px;
@@ -169,24 +417,26 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      box-shadow: 0 2px 6px rgba(0, 40, 80, 0.08);
+      box-shadow: var(--card-shadow);
     }
 
     .timetable-open-btn:active {
-      background: #eef6ff;
       transform: scale(0.99);
+      opacity: 0.9;
     }
 
     /* カード共通 */
     .card {
-      background: #fff;
+      background: var(--card-bg);
+      border: var(--card-border);
       border-radius: 16px;
       padding: 15px;
       margin-bottom: 12px;
-      box-shadow: 0 3px 10px rgba(0, 40, 80, 0.08);
+      box-shadow: var(--card-shadow);
     }
 
     .section-title {
+      font-family: var(--heading-font);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -202,7 +452,7 @@
       width: 5px;
       height: 18px;
       border-radius: 3px;
-      background: var(--bus-blue);
+      background: var(--accent-bar);
       flex-shrink: 0;
     }
 
@@ -211,14 +461,14 @@
       background-color: #101418;
       background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 0);
       background-size: 4px 4px;
-      color: #ffad1f;
-      border: 3px solid #2b3440;
+      color: var(--led-accent);
+      border: 3px solid var(--led-border);
       border-radius: 14px;
       padding: 13px 14px;
       margin-bottom: 12px;
       box-shadow:
         inset 0 0 18px rgba(0, 0, 0, 0.9),
-        0 4px 12px rgba(0, 0, 0, 0.28);
+        0 4px 12px rgba(0, 0, 0, 0.32);
       font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", monospace;
     }
 
@@ -228,7 +478,7 @@
       align-items: center;
       padding-bottom: 8px;
       margin-bottom: 10px;
-      border-bottom: 1px dashed rgba(255, 173, 31, 0.28);
+      border-bottom: 1px dashed var(--led-divider);
     }
 
     .riding-badge {
@@ -237,8 +487,8 @@
       gap: 6px;
       font-size: 12px;
       font-weight: 800;
-      color: #4ade80;
-      text-shadow: 0 0 6px rgba(74, 222, 128, 0.75);
+      color: var(--led-live);
+      text-shadow: 0 0 6px var(--led-live-glow);
       letter-spacing: 0.06em;
     }
 
@@ -246,8 +496,8 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #4ade80;
-      box-shadow: 0 0 8px #4ade80;
+      background: var(--led-live);
+      box-shadow: 0 0 8px var(--led-live);
       animation: ledBlink 1.4s infinite ease-in-out;
     }
 
@@ -281,14 +531,14 @@
     }
 
     .led-route-box {
-      border: 2px solid #ffad1f;
+      border: 2px solid var(--led-accent);
       border-radius: 6px;
       padding: 4px 9px;
       font-size: 18px;
       font-weight: 900;
-      color: #ffbe3b;
-      text-shadow: 0 0 8px rgba(255, 173, 31, 0.85);
-      box-shadow: inset 0 0 8px rgba(255, 173, 31, 0.25), 0 0 6px rgba(255, 173, 31, 0.3);
+      color: var(--led-bright);
+      text-shadow: 0 0 8px var(--led-glow);
+      box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.1), 0 0 6px var(--led-divider);
       white-space: nowrap;
       letter-spacing: 0.04em;
     }
@@ -301,44 +551,44 @@
     .led-dest-name {
       font-size: 18px;
       font-weight: 900;
-      color: #ffbe3b;
-      text-shadow: 0 0 8px rgba(255, 173, 31, 0.8);
+      color: var(--led-bright);
+      text-shadow: 0 0 8px var(--led-glow);
       letter-spacing: 0.06em;
       line-height: 1.2;
     }
 
     .led-pole-sub {
       font-size: 11px;
-      color: #fcd34d;
-      opacity: 0.85;
+      color: var(--led-sub);
+      opacity: 0.88;
       margin-top: 2px;
     }
 
     .riding-eta {
       background: rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(255, 173, 31, 0.35);
+      border: 1px solid var(--led-divider);
       border-radius: 8px;
       padding: 8px 10px;
       font-size: 15px;
       font-weight: 800;
-      color: #ff9f1c;
-      text-shadow: 0 0 7px rgba(255, 159, 28, 0.75);
+      color: var(--led-accent);
+      text-shadow: 0 0 7px var(--led-glow);
       letter-spacing: 0.05em;
     }
 
     .riding-live {
       font-size: 12px;
       font-weight: 700;
-      color: #4ade80;
-      text-shadow: 0 0 6px rgba(74, 222, 128, 0.6);
+      color: var(--led-live);
+      text-shadow: 0 0 6px var(--led-live-glow);
       margin-top: 7px;
       letter-spacing: 0.04em;
     }
 
     /* 接近バスカード */
     .bus-card {
-      background: var(--cream-bg);
-      border: 1px solid var(--cream-border);
+      background: var(--bus-card-bg);
+      border: 1px solid var(--bus-card-border);
       border-radius: 12px;
       padding: 12px 13px;
       margin-bottom: 9px;
@@ -370,7 +620,7 @@
     }
 
     .ride-btn {
-      background: var(--bus-blue);
+      background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 999px;
@@ -383,7 +633,7 @@
     }
 
     .ride-btn:active {
-      background: var(--bus-blue-dark);
+      background: var(--primary-dark);
       transform: scale(0.96);
     }
 
@@ -395,17 +645,17 @@
 
     /* 手動乗車ボタン（普段は折りたたみの1行バー） */
     .manual-details {
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: var(--manual-bg);
+      border: 1px solid var(--manual-border);
       border-radius: 14px;
       padding: 10px 14px;
       margin-bottom: 10px;
-      box-shadow: 0 2px 6px rgba(0, 40, 80, 0.05);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
       transition: background 0.15s;
     }
 
     .manual-details[open] {
-      background: #fff;
+      background: var(--card-bg);
       padding: 13px 14px 14px;
     }
 
@@ -427,7 +677,7 @@
 
     .manual-chevron {
       font-size: 12px;
-      color: var(--bus-blue);
+      color: var(--accent-link);
       transition: transform 0.2s;
     }
 
@@ -443,8 +693,8 @@
     }
 
     .manual-btn {
-      background: var(--cream-bg);
-      border: 1.5px solid #2b6cb0;
+      background: var(--bus-card-bg);
+      border: 1.5px solid var(--manual-btn-border);
       border-radius: 12px;
       padding: 10px 6px;
       text-align: center;
@@ -452,14 +702,14 @@
     }
 
     .manual-btn:active {
-      background: #e6eff8;
+      background: var(--manual-btn-active);
       transform: scale(0.97);
     }
 
     .manual-route {
       font-size: 15px;
       font-weight: 800;
-      color: var(--bus-blue);
+      color: var(--accent-link);
       margin-bottom: 2px;
     }
 
@@ -471,7 +721,7 @@
     .updated-at {
       text-align: right;
       font-size: 12px;
-      color: #1e3a5f;
+      color: var(--updated-color);
       font-weight: 600;
       margin-top: 4px;
     }
@@ -480,7 +730,9 @@
     .share-textarea {
       width: 100%;
       min-height: 120px;
-      border: 1px solid #cbd5e1;
+      background: var(--input-bg);
+      color: var(--text-main);
+      border: 1px solid var(--input-border);
       border-radius: 10px;
       padding: 10px;
       font-size: 13px;
@@ -492,7 +744,7 @@
 
     .share-textarea:focus {
       outline: none;
-      border-color: var(--bus-blue);
+      border-color: var(--primary);
     }
 
     .share-actions {
@@ -502,7 +754,7 @@
 
     .primary-btn {
       width: 100%;
-      background: var(--bus-blue);
+      background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 999px;
@@ -513,12 +765,12 @@
     }
 
     .primary-btn:active {
-      background: var(--bus-blue-dark);
+      background: var(--primary-dark);
     }
 
     .sub-clear-btn {
-      background: #e2e8f0;
-      color: #475569;
+      background: var(--sub-btn-bg);
+      color: var(--sub-btn-text);
       border: none;
       border-radius: 999px;
       padding: 12px 14px;
@@ -544,7 +796,9 @@
 
     .text-input {
       width: 100%;
-      border: 1px solid #cbd5e1;
+      background: var(--input-bg);
+      color: var(--text-main);
+      border: 1px solid var(--input-border);
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 14px;
@@ -553,7 +807,7 @@
 
     .text-input:focus {
       outline: none;
-      border-color: var(--bus-blue);
+      border-color: var(--primary);
     }
 
     .swap-btn {
@@ -561,8 +815,8 @@
       height: 44px;
       border: none;
       border-radius: 10px;
-      background: #dbeafe;
-      color: var(--bus-blue);
+      background: var(--swap-bg);
+      color: var(--swap-text);
       font-size: 17px;
       font-weight: 800;
       cursor: pointer;
@@ -570,7 +824,87 @@
     }
 
     .swap-btn:active {
-      background: #bfdbfe;
+      opacity: 0.8;
+    }
+
+    /* 検索結果用（テーマ対応） */
+    .search-err {
+      color: var(--danger-text);
+      font-size: 13px;
+    }
+
+    .search-muted {
+      color: var(--text-sub);
+      font-size: 13px;
+    }
+
+    .search-leg-title {
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .search-step-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      margin-right: 6px;
+    }
+
+    .search-leg-hint {
+      font-size: 12px;
+      color: var(--accent-link);
+      margin-bottom: 10px;
+    }
+
+    .search-pole-block {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--divider);
+    }
+
+    .search-pole-title {
+      font-weight: 800;
+      color: var(--accent-link);
+      font-size: 13px;
+    }
+
+    .search-bus-item {
+      background: var(--bus-card-bg);
+      border: 1px solid var(--bus-card-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 6px;
+    }
+
+    .search-bus-item.is-target {
+      background: var(--target-bg);
+      border-color: var(--target-border);
+    }
+
+    .search-bus-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .search-bus-dist {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .search-target-badge {
+      background: #e67e22;
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 8px;
+      margin-left: 6px;
+      vertical-align: middle;
     }
 
     /* ==========================================
@@ -579,7 +913,7 @@
     .tt-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.62);
+      background: rgba(8, 15, 28, 0.68);
       z-index: 999;
       display: none;
       align-items: center;
@@ -595,16 +929,18 @@
       width: 100%;
       max-width: 460px;
       max-height: 86vh;
-      background: #fff;
+      background: var(--tt-modal-bg);
+      border: var(--card-border);
       border-radius: 18px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
     }
 
     .tt-header {
-      background: var(--bus-blue);
+      background: var(--tt-header-bg);
+      border-bottom: var(--tt-header-border);
       color: #fff;
       padding: 13px 15px;
       display: flex;
@@ -614,6 +950,7 @@
     }
 
     .tt-title {
+      font-family: var(--heading-font);
       font-size: 15px;
       font-weight: 800;
       line-height: 1.3;
@@ -643,8 +980,8 @@
 
     .tt-controls {
       padding: 10px 14px 8px;
-      border-bottom: 1px solid #e2e8f0;
-      background: #f8fafc;
+      border-bottom: 1px solid var(--divider);
+      background: var(--tt-ctrl-bg);
     }
 
     .tt-cal-tabs {
@@ -654,9 +991,9 @@
     }
 
     .tt-cal-btn {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #475569;
+      border: 1px solid var(--tt-cal-border);
+      background: var(--tt-cal-bg);
+      color: var(--tt-cal-text);
       border-radius: 8px;
       padding: 7px 4px;
       font-size: 13px;
@@ -665,9 +1002,9 @@
     }
 
     .tt-cal-btn.active {
-      background: var(--bus-blue);
+      background: var(--primary);
       color: #fff;
-      border-color: var(--bus-blue);
+      border-color: var(--primary);
     }
 
     .tt-cal-btn.cal-sat.active {
@@ -688,9 +1025,9 @@
     }
 
     .tt-pole-chip {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #475569;
+      border: 1px solid var(--tt-cal-border);
+      background: var(--tt-cal-bg);
+      color: var(--tt-cal-text);
       border-radius: 999px;
       padding: 4px 10px;
       font-size: 11px;
@@ -699,9 +1036,9 @@
     }
 
     .tt-pole-chip.active {
-      background: #1e293b;
-      color: #fff;
-      border-color: #1e293b;
+      background: var(--tt-chip-active-bg);
+      color: var(--tt-chip-active-text);
+      border-color: var(--tt-chip-active-bg);
     }
 
     .tt-body {
@@ -712,8 +1049,8 @@
     }
 
     .tt-next-box {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+      background: var(--tt-next-bg);
+      border: 1px solid var(--tt-next-border);
       border-radius: 12px;
       padding: 10px 11px;
       margin-bottom: 12px;
@@ -722,7 +1059,7 @@
     .tt-next-title {
       font-size: 12px;
       font-weight: 800;
-      color: var(--bus-blue);
+      color: var(--accent-link);
       margin-bottom: 7px;
     }
 
@@ -732,10 +1069,10 @@
       justify-content: space-between;
       gap: 8px;
       padding: 7px 9px;
-      background: #fff;
+      background: var(--tt-next-row-bg);
       border-radius: 9px;
       margin-bottom: 6px;
-      border: 1px solid #dbeafe;
+      border: 1px solid var(--tt-next-row-border);
     }
 
     .tt-next-row:last-child {
@@ -757,25 +1094,25 @@
     .tt-next-time {
       font-size: 16px;
       font-weight: 900;
-      color: #0f172a;
+      color: var(--tt-min-num);
       font-variant-numeric: tabular-nums;
     }
 
     .tt-next-remain {
       font-size: 12px;
       font-weight: 800;
-      color: #d97706;
+      color: #f59e0b;
       white-space: nowrap;
     }
 
     .tt-next-sub {
       font-size: 11px;
-      color: #64748b;
+      color: var(--text-sub);
       margin-top: 2px;
     }
 
     .tt-ride-btn {
-      background: var(--bus-blue);
+      background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 999px;
@@ -788,7 +1125,7 @@
     }
 
     .tt-ride-btn:active {
-      background: var(--bus-blue-dark);
+      background: var(--primary-dark);
       transform: scale(0.95);
     }
 
@@ -809,13 +1146,13 @@
     /* 時間帯テーブル */
     .tt-hour-row {
       display: flex;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--divider);
       padding: 7px 0;
       align-items: flex-start;
     }
 
     .tt-hour-row.current-hour {
-      background: #fefce8;
+      background: var(--tt-current-hour);
       border-radius: 8px;
       padding-left: 4px;
       padding-right: 4px;
@@ -825,7 +1162,7 @@
       width: 34px;
       font-size: 14px;
       font-weight: 800;
-      color: #334155;
+      color: var(--tt-hour-text);
       text-align: center;
       padding-top: 3px;
       flex-shrink: 0;
@@ -840,8 +1177,8 @@
     }
 
     .tt-min-chip {
-      border: 1px solid #cbd5e1;
-      background: #fff;
+      border: 1px solid var(--tt-min-border);
+      background: var(--tt-min-bg);
       border-radius: 7px;
       padding: 3px 6px;
       cursor: pointer;
@@ -852,18 +1189,17 @@
     }
 
     .tt-min-chip.past {
-      opacity: 0.38;
+      opacity: 0.36;
     }
 
     .tt-min-chip.selected {
-      outline: 2px solid var(--bus-blue);
-      background: #eff6ff;
+      outline: 2px solid var(--accent-link);
     }
 
     .tt-min-num {
       font-size: 14px;
       font-weight: 800;
-      color: #0f172a;
+      color: var(--tt-min-num);
     }
 
     .tt-min-rt {
@@ -881,8 +1217,8 @@
     /* タップ詳細 ＋ 乗車登録バー */
     .tt-detail-bar {
       padding: 9px 12px;
-      background: #0f172a;
-      color: #ffbe3b;
+      background: var(--tt-detail-bg);
+      color: var(--tt-detail-text);
       font-size: 12px;
       font-weight: 700;
       display: none;
@@ -902,8 +1238,8 @@
     }
 
     .tt-detail-btn {
-      background: var(--accent-amber);
-      color: #1e293b;
+      background: var(--tt-detail-btn-bg);
+      color: var(--tt-detail-btn-text);
       border: none;
       border-radius: 999px;
       padding: 7px 13px;
@@ -920,14 +1256,14 @@
 
     .tt-footer {
       padding: 9px 14px;
-      border-top: 1px solid #e2e8f0;
-      background: #f8fafc;
+      border-top: 1px solid var(--divider);
+      background: var(--tt-ctrl-bg);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       font-size: 11px;
-      color: #64748b;
+      color: var(--text-sub);
     }
 
     .tt-legend {
@@ -938,7 +1274,7 @@
     }
 
     .tt-ext-link {
-      color: var(--bus-blue);
+      color: var(--accent-link);
       font-weight: 700;
       text-decoration: none;
       white-space: nowrap;
@@ -955,7 +1291,10 @@
         </div>
         <div class="app-title">のりのりバスのり</div>
       </div>
-      <button class="refresh-btn" onclick="manualRefresh()">↻ 更新</button>
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="theme-btn" onclick="cycleTheme()" title="デザイン切替">🚌 市営</button>
+        <button class="refresh-btn" onclick="manualRefresh()">↻ 更新</button>
+      </div>
     </header>
 
     <!-- メインタブ -->
@@ -1077,6 +1416,35 @@
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyoz5Iq7LCqFlvjjAeuOvqEwFvMUjrXcZWM5LhVzmaefX90O8HwDs-ryi88zeIIJvd0/exec";
 
+    // ==========================================
+    // テーマ切替（CSS変数のみ・動作負荷ゼロ）
+    // ==========================================
+    const THEMES = ["yokohama", "bayside", "akaikutsu"];
+    const THEME_META = {
+      yokohama: { label: "🚌 市営", color: "#3b9ad9" },
+      bayside: { label: "🌊 BAY", color: "#061426" },
+      akaikutsu: { label: "👠 赤靴", color: "#7c1322" }
+    };
+    let currentTheme = localStorage.getItem("norinori_theme") || "yokohama";
+    if (!THEME_META[currentTheme]) currentTheme = "yokohama";
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("norinori_theme", theme);
+
+      const meta = THEME_META[theme];
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = meta.label;
+      const metaTag = document.getElementById("themeColorMeta");
+      if (metaTag) metaTag.setAttribute("content", meta.color);
+    }
+
+    function cycleTheme() {
+      const nextIdx = (THEMES.indexOf(currentTheme) + 1) % THEMES.length;
+      applyTheme(THEMES[nextIdx]);
+    }
+
     let currentDir = localStorage.getItem("norinori_dir") || "toChoboku";
     let refreshTimer = null;
 
@@ -1168,9 +1536,7 @@
         document.getElementById("updatedAtText").textContent = `最終更新: ${formatUpdatedTime(data.updatedAt)}`;
       } catch (err) {
         document.getElementById("polesContainer").innerHTML = `
-          <div class="card" style="color:#d9534f;font-size:13px;">
-            データの取得に失敗しました: ${err.message}
-          </div>
+          <div class="card"><div class="search-err">データの取得に失敗しました: ${err.message}</div></div>
         `;
       }
     }
@@ -1453,7 +1819,7 @@
         renderTtPoleChips();
         renderTimetableBody();
       } catch (err) {
-        bodyEl.innerHTML = `<div style="color:#d9534f;font-size:13px;padding:8px 0;">時刻表の取得に失敗しました: ${err.message}</div>`;
+        bodyEl.innerHTML = `<div class="search-err" style="padding:8px 0;">時刻表の取得に失敗しました: ${err.message}</div>`;
       }
     }
 
@@ -1666,20 +2032,20 @@
 
       const legs = extractMunicipalBusLegs(rawText);
       if (!legs.length) {
-        resultArea.innerHTML = `<div class="card" style="color:#666;font-size:13px;">テキストから横浜市営バスの乗車区間を見つけられませんでした。</div>`;
+        resultArea.innerHTML = `<div class="card"><div class="search-muted">テキストから横浜市営バスの乗車区間を見つけられませんでした。</div></div>`;
         return;
       }
 
       document.getElementById("fromStopInput").value = legs[0].from;
       document.getElementById("toStopInput").value = legs[0].to;
 
-      resultArea.innerHTML = `<div class="card" style="font-size:13px;">解析した ${legs.length} 区間の接近情報を取得中...</div>`;
+      resultArea.innerHTML = `<div class="card"><div class="search-muted">解析した ${legs.length} 区間の接近情報を取得中...</div></div>`;
 
       let html = "";
       for (let idx = 0; idx < legs.length; idx++) {
         const leg = legs[idx];
         const stepBadge = legs.length > 1
-          ? `<span style="background:#0f5298;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;margin-right:6px;">${idx + 1}本目</span>`
+          ? `<span class="search-step-badge">${idx + 1}本目</span>`
           : "";
         const hints = [leg.timeHint, leg.poleHint, leg.routeHint].filter(Boolean).join(" / ");
 
@@ -1689,14 +2055,14 @@
           const data = await res.json();
 
           html += `<div class="card">`;
-          html += `<div style="font-weight:800;font-size:15px;margin-bottom:4px;">${stepBadge}${leg.from} → ${leg.to}</div>`;
+          html += `<div class="search-leg-title">${stepBadge}${leg.from} → ${leg.to}</div>`;
           if (hints) {
-            html += `<div style="font-size:12px;color:#0f5298;margin-bottom:10px;">🕒 案内: ${hints}</div>`;
+            html += `<div class="search-leg-hint">🕒 案内: ${hints}</div>`;
           }
           html += renderSearchPolesHtml(data, leg.routeNum);
           html += `</div>`;
         } catch (e) {
-          html += `<div class="card" style="color:#d9534f;font-size:13px;">${leg.from} → ${leg.to} の通信に失敗しました。</div>`;
+          html += `<div class="card"><div class="search-err">${leg.from} → ${leg.to} の通信に失敗しました。</div></div>`;
         }
       }
 
@@ -1705,33 +2071,31 @@
 
     function renderSearchPolesHtml(data, targetRouteNum) {
       if (data.error) {
-        return `<div style="color:#d9534f;font-size:13px;">${data.error}</div>`;
+        return `<div class="search-err">${data.error}</div>`;
       }
       if (!data.poles || !data.poles.length) {
-        return `<div style="color:#666;font-size:13px;">該当する直通系統が見つかりませんでした。</div>`;
+        return `<div class="search-muted">該当する直通系統が見つかりませんでした。</div>`;
       }
 
       let html = "";
       for (const p of data.poles) {
-        html += `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #eee;">`;
-        html += `<div style="font-weight:800;color:#0f5298;font-size:13px;">🚏 ${p.poleNum}のりば（${p.routes.join("・")}）</div>`;
+        html += `<div class="search-pole-block">`;
+        html += `<div class="search-pole-title">🚏 ${p.poleNum}のりば（${p.routes.join("・")}）</div>`;
         if (!p.buses || !p.buses.length) {
-          html += `<div style="font-size:13px;color:#777;margin-top:4px;">現在、6個前以内に接近中のバスはありません</div>`;
+          html += `<div class="search-muted" style="margin-top:4px;">現在、6個前以内に接近中のバスはありません</div>`;
         } else {
           for (const b of p.buses) {
             const bNumMatch = String(b.routeTitle || "").match(/\d+/);
             const bNum = bNumMatch ? String(parseInt(bNumMatch[0], 10)) : "";
             const isTarget = targetRouteNum && bNum === targetRouteNum;
-            const badge = isTarget
-              ? `<span style="background:#e67e22;color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:6px;vertical-align:middle;">★案内系統</span>`
-              : "";
+            const badge = isTarget ? `<span class="search-target-badge">★案内系統</span>` : "";
             const dist = b.stopsAway === 0
               ? "まもなく到着 / 停車中"
               : `あと ${b.stopsAway} 個前（${b.currentStopName} 通過）`;
 
-            html += `<div style="background:${isTarget ? "#fff8e6" : "#f8f6eb"};border:1px solid ${isTarget ? "#f0c36d" : "#e6dfc3"};border-radius:8px;padding:8px 10px;margin-top:6px;">`;
-            html += `<div style="font-weight:800;font-size:14px;">${b.routeTitle}${badge}</div>`;
-            html += `<div style="font-size:12px;color:#555;margin-top:2px;">${dist}</div>`;
+            html += `<div class="search-bus-item ${isTarget ? "is-target" : ""}">`;
+            html += `<div class="search-bus-title">${b.routeTitle}${badge}</div>`;
+            html += `<div class="search-bus-dist">${dist}</div>`;
             html += `</div>`;
           }
         }
@@ -1755,23 +2119,23 @@
       const resultArea = document.getElementById("searchResultArea");
 
       if (!from || !to) {
-        resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">乗るバス停と降りるバス停の両方を入力してください。</div>`;
+        resultArea.innerHTML = `<div class="card"><div class="search-err">乗るバス停と降りるバス停の両方を入力してください。</div></div>`;
         return;
       }
 
-      resultArea.innerHTML = `<div class="card" style="font-size:13px;">「${from} → ${to}」を検索中...</div>`;
+      resultArea.innerHTML = `<div class="card"><div class="search-muted">「${from} → ${to}」を検索中...</div></div>`;
       try {
         const params = new URLSearchParams({ action: "search", from, to });
         const res = await fetch(`${GAS_URL}?${params}`);
         const data = await res.json();
         resultArea.innerHTML = `
           <div class="card">
-            <div style="font-weight:800;font-size:15px;margin-bottom:4px;">${from} → ${to}</div>
+            <div class="search-leg-title">${from} → ${to}</div>
             ${renderSearchPolesHtml(data, "")}
           </div>
         `;
       } catch (e) {
-        resultArea.innerHTML = `<div class="card" style="color:#d9534f;font-size:13px;">通信に失敗しました。</div>`;
+        resultArea.innerHTML = `<div class="card"><div class="search-err">通信に失敗しました。</div></div>`;
       }
     }
 
@@ -1806,6 +2170,7 @@
     });
 
     // 初期化
+    applyTheme(currentTheme);
     switchDir(currentDir);
     startAutoRefresh();
   </script>
