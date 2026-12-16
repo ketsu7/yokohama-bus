@@ -324,7 +324,40 @@
       flex-shrink: 0;
     }
 
-    .theme-btn,
+    .theme-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .theme-chip {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .theme-chip-yokohama {
+      background: #e0f2fe;
+      border: 2px solid #0f5298;
+    }
+
+    .theme-chip-bayside {
+      background: #0b2a4f;
+      border: 2px solid #38bdf8;
+    }
+
+    .theme-chip-akaikutsu {
+      background: #7c1322;
+      border: 2px solid #d4af37;
+    }
+
     .refresh-btn {
       background: var(--header-btn-bg);
       color: var(--header-btn-text);
@@ -341,9 +374,9 @@
       white-space: nowrap;
     }
 
-    .theme-btn:active,
+    .theme-chip:active,
     .refresh-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.92);
     }
 
     /* 上部メインタブ */
@@ -1292,7 +1325,7 @@
         <div class="app-title">のりのりバスのり</div>
       </div>
       <div class="header-actions">
-        <button id="themeToggleBtn" class="theme-btn" onclick="cycleTheme()" title="デザイン切替">🚌 市営</button>
+        <div id="themeButtons" class="theme-btns"></div>
         <button class="refresh-btn" onclick="manualRefresh()">↻ 更新</button>
       </div>
     </header>
@@ -1417,32 +1450,37 @@
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyoz5Iq7LCqFlvjjAeuOvqEwFvMUjrXcZWM5LhVzmaefX90O8HwDs-ryi88zeIIJvd0/exec";
 
     // ==========================================
-    // テーマ切替（CSS変数のみ・動作負荷ゼロ）
+    // テーマ切替（起動時ランダム＋非表示の2モードを直接選択）
     // ==========================================
     const THEMES = ["yokohama", "bayside", "akaikutsu"];
     const THEME_META = {
-      yokohama: { label: "🚌 市営", color: "#3b9ad9" },
-      bayside: { label: "🌊 BAY", color: "#061426" },
-      akaikutsu: { label: "👠 赤靴", color: "#7c1322" }
+      yokohama: { icon: "🚌", title: "横浜市営バスデザインに切替", color: "#3b9ad9" },
+      bayside: { icon: "🌊", title: "ベイサイドブルーデザインに切替", color: "#061426" },
+      akaikutsu: { icon: "👠", title: "あかいくつデザインに切替", color: "#7c1322" }
     };
-    let currentTheme = localStorage.getItem("norinori_theme") || "yokohama";
-    if (!THEME_META[currentTheme]) currentTheme = "yokohama";
+    let currentTheme = THEMES[Math.floor(Math.random() * THEMES.length)];
 
     function applyTheme(theme) {
       currentTheme = theme;
       document.documentElement.setAttribute("data-theme", theme);
-      localStorage.setItem("norinori_theme", theme);
 
-      const meta = THEME_META[theme];
-      const btn = document.getElementById("themeToggleBtn");
-      if (btn) btn.textContent = meta.label;
       const metaTag = document.getElementById("themeColorMeta");
-      if (metaTag) metaTag.setAttribute("content", meta.color);
-    }
+      if (metaTag) metaTag.setAttribute("content", THEME_META[theme].color);
 
-    function cycleTheme() {
-      const nextIdx = (THEMES.indexOf(currentTheme) + 1) % THEMES.length;
-      applyTheme(THEMES[nextIdx]);
+      const wrap = document.getElementById("themeButtons");
+      if (wrap) {
+        wrap.innerHTML = THEMES
+          .filter(t => t !== theme)
+          .map(t => `
+            <button
+              class="theme-chip theme-chip-${t}"
+              onclick="applyTheme('${t}')"
+              title="${THEME_META[t].title}"
+              aria-label="${THEME_META[t].title}"
+            >${THEME_META[t].icon}</button>
+          `)
+          .join("");
+      }
     }
 
     let currentDir = localStorage.getItem("norinori_dir") || "toChoboku";
