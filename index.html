@@ -601,11 +601,32 @@
       background: rgba(0, 0, 0, 0.55);
       border: 1px solid var(--led-divider);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 9px 11px;
+    }
+
+    .riding-stops-main {
       font-size: 15px;
-      font-weight: 800;
+      font-weight: 900;
+      color: var(--led-bright);
+      text-shadow: 0 0 8px var(--led-glow);
+      letter-spacing: 0.04em;
+      line-height: 1.35;
+    }
+
+    .led-stops-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 0 10px var(--led-glow);
+      margin: 0 2px;
+    }
+
+    .riding-eta-sub {
+      font-size: 13px;
+      font-weight: 700;
       color: var(--led-accent);
-      text-shadow: 0 0 7px var(--led-glow);
+      text-shadow: 0 0 6px var(--led-glow);
+      margin-top: 4px;
       letter-spacing: 0.05em;
     }
 
@@ -1586,7 +1607,7 @@
       }
     }
 
-    // 乗車中バナー描画（バス電光表示LED風）
+    // 乗車中バナー描画（バス電光表示LED風・目的地までの残りバス停数を強調）
     function renderRiding(ride) {
       const container = document.getElementById("ridingContainer");
       if (!ride) {
@@ -1603,26 +1624,30 @@
         ? `${ride.poleNum}番のりば発`
         : (ride.poleNum ? `${ride.poleNum}` : "");
 
+      let stopsHtml = `「${ride.destName}」へ向かって走行中`;
       let etaText = `到着予定 ${ride.scheduledTime || "--:--"} 頃`;
       let liveText = "";
 
       if (ride.live) {
+        const autoSuffix = ride.live.isEstimated ? "（自動追従）" : "";
         if (ride.live.stopsToDest === 0) {
-          etaText = `まもなく「${ride.destName}」に到着`;
-          liveText = `▶ 現在：${ride.live.currentStopName} 付近`;
+          stopsHtml = `まもなく「${ride.destName}」に到着`;
+          etaText = `到着予定 まもなく`;
+          liveText = `▶ 現在：${ride.live.currentStopName} 付近${autoSuffix}`;
         } else {
+          stopsHtml = `あと <span class="led-stops-num">${ride.live.stopsToDest}</span> 個で「${ride.destName}」に到着`;
           const estMin = Math.max(2, Math.round(ride.live.stopsToDest * 1.5));
           const estDate = new Date(Date.now() + estMin * 60000);
           const estTime = estDate.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", hour12: false });
           etaText = `到着予定 ${estTime} 頃`;
-          liveText = `▶ あと ${ride.live.stopsToDest} 個（${ride.live.currentStopName} 通過）`;
+          liveText = `▶ 現在：${ride.live.currentStopName} 通過${autoSuffix}`;
         }
       } else if (ride.boardedAt) {
         const bDate = new Date(ride.boardedAt);
-        if (!isNaN(bDate.getTime())) {
-          const bTime = bDate.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", hour12: false });
-          liveText = `▶ ${bTime} 乗車登録`;
-        }
+        const bTime = !isNaN(bDate.getTime())
+          ? bDate.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", hour12: false })
+          : "";
+        liveText = `▶ ${bTime ? bTime + " 乗車登録 / " : ""}位置情報の取得待ち`;
       }
 
       container.innerHTML = `
@@ -1638,7 +1663,10 @@
               ${poleText ? `<div class="led-pole-sub">${poleText}</div>` : ""}
             </div>
           </div>
-          <div class="riding-eta">${etaText}</div>
+          <div class="riding-eta">
+            <div class="riding-stops-main">${stopsHtml}</div>
+            <div class="riding-eta-sub">${etaText}</div>
+          </div>
           ${liveText ? `<div class="riding-live">${liveText}</div>` : ""}
         </div>
       `;
